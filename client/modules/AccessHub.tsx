@@ -54,9 +54,9 @@ export const AccessHub: React.FC<{ navigate: (screen: string) => void }> = ({ na
       <section className="zb-card ax-say">
         <h3 className="zb-section">{pick('Say', 'Boliye')}</h3>
         <ul>
-          <li>"Blindfold mode chalu karo" · "{pick('which note is this', 'kaunsa note hai')}" · "{pick('bill 365, gave 500', 'bill 365, 500 diye')}"</li>
-          <li>"Deaf mode on" · "Sign Speak chalu karo" · "Head control on" · "No text mode chalu"</li>
-          <li>{pick('Head Control: turn your head to move the pointer; close your eyes for a moment to tap; rest on a button to tap it; smile to say yes.', 'Head Control: sir ghumaiye to pointer chalta hai; aankh pal bhar band karein to tap; button par rukein to tap; muskaan se haan.')}</li>
+          <li>"{pick('Blindfold mode on', 'Blindfold mode chalu karo')}" · "{pick('which note is this', 'kaunsa note hai')}" · "{pick('bill 365, gave 500', 'bill 365, 500 diye')}"</li>
+          <li>{pick('"Deaf mode on" · "Sign Speak on" · "Head control on" · "No text mode on"', '"Deaf mode chalu karo" · "Sign Speak chalu karo" · "Head control chalu karo" · "No text mode chalu karo"')}</li>
+          <li>{pick('Head Control: turn your head to move the pointer; close your eyes for a moment to tap; rest on a button to tap it; smile to say yes.', 'Head Control: sir ghumaane se pointer chalta hai; aankh pal bhar band karne se button dabta hai; button par rukne se bhi dabta hai; muskaan se haan.')}</li>
         </ul>
         <p className="zb-sub">{pick('Camera and microphone open only on this device and only after the browser asks you (localhost or https). Hand and face tracking run here; only Blindfold\'s single note photo is sent to be read, and it is not kept.', 'Camera aur mic sirf isi device par, browser ke poochhne ke baad khulte hain (localhost ya https). Haath aur chehre ki pehchaan yahin hoti hai; sirf Blindfold ka ek note photo padhne bheja jaata hai, aur rakha nahi jaata.')}</p>
       </section>

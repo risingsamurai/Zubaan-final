@@ -1781,6 +1781,14 @@ export const App: React.FC = () => {
         }
       }
     }
+    // ── The new features and access modes by code in every brain mode (Classic too): the same plan fast path Gemini's
+    //    tools use, so "head control band karo" turns Head Control off and never reaches the old router's "band karo" ──
+    if (!pendingProposalRef.current && !pendingContactRef.current && (newFeatureCommand(text) || parseAccessCommand(text))) {
+      try {
+        const j = await (await fetch('/api/brain/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, owner_id: 1, context: { language: languageRef.current, selected_commitment_id: selectedCommitmentRef.current } }) })).json();
+        if (j?.execution) { await runBrainSteps(j, text, ts); return; }
+      } catch { /* fall through to the usual flow */ }
+    }
     // ── Phone contacts by voice: the form is filled, read back with the number from code, saved only after "haan" ──
     if (pendingContactRef.current) {
       const c = pendingContactRef.current;
@@ -2462,7 +2470,7 @@ export const App: React.FC = () => {
         setShowSuggestions(true);
         // Never fail silently: say so, then two commands that work on this screen (template + list).
         const helpScreen = (HELP_SCREENS as string[]).includes(currentScreenRef.current) ? (currentScreenRef.current as HelpScreen) : 'home';
-        const two = HELP_COMMANDS[helpScreen].slice(0, 2);
+        const two = HELP_COMMANDS[helpScreen].slice(0, 2).map((x) => sayExample(x, language)); // English examples in English mode
         const line = `${t(language).notUnderstood}. ${voiceAck(language, 'trySay', { name: two.join(` ${voiceAck(language, 'orWord')} `) })}`;
         setPillCaption(line);
         await speakAndResume(line);

@@ -18,7 +18,7 @@ export const PictureBillView: React.FC<{ bill: PictureBill; lang: BillLang; wher
   const listen = async () => { setPlaying(true); await deviceSay(pictureBillSpeech(bill, lang), SPEECH_LANG[lang]); setPlaying(false); };
   const size = compact ? 52 : 70;
   return (
-    <div className={`pb-card ${compact ? 'pb-compact' : ''}`} data-testid="pb-card" lang={lang}>
+    <div className={`pb-card ${compact ? 'pb-compact' : ''}`} data-testid="pb-card" lang={lang} data-lang-native>
       <div className="pb-items" data-testid="pb-items">
         {bill.items.map((it, i) => (
           <span key={i} className="pb-item">

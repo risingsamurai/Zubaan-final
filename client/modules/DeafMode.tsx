@@ -113,14 +113,14 @@ export const DeafMode: React.FC = () => {
       <div className="dm-quick">
         {SIGN_PHRASES[lang].map((p, i) => (
           <button key={i} type="button" className="zb-filter dm-quick-btn" data-voice="dm-quick" data-testid="dm-quick" onClick={() => void sayOut(p, p)}>
-            {(SIGN_PHRASES[L] || SIGN_PHRASES.en)[i]}{lang !== L && <small> · {p}</small>}
+            {(SIGN_PHRASES[L] || SIGN_PHRASES.en)[i]}{lang !== L && <small data-lang-native> · {p}</small>}
           </button>
         ))}
       </div>
       {lines.length > 0 && (
         <ol className="dm-log" data-testid="dm-log">
           {lines.map((l, i) => (
-            <li key={i} className={`dm-line dm-line-${l.who}`}><span className="dm-line-who">{l.who === 'customer' ? pick('Customer', 'Grahak') : pick('You (spoken)', 'Aap (bola gaya)')}</span><span className="dm-line-text">{l.text}</span>{l.sub && <small>{l.sub}</small>}</li>
+            <li key={i} className={`dm-line dm-line-${l.who}`}><span className="dm-line-who">{l.who === 'customer' ? pick('Customer', 'Grahak') : pick('You (spoken)', 'Aap (bola gaya)')}</span><span className="dm-line-text" data-lang-native>{l.text}</span>{l.sub && <small>{l.sub}</small>}</li>
           ))}
         </ol>
       )}

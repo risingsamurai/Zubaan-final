@@ -885,7 +885,7 @@ export const SCREEN_ACTIONS: VoiceAction[] = [
   { id: 'ek-sauda.customer-yes', labels: { en: 'Customer said yes', hi: 'ग्राहक ने हाँ कहा' }, aliases: ['grahak ne haan kaha', 'customer said yes'], category: 'screen', screen: 'ek-sauda', consequential: false, dataVoiceId: 'es-customer-yes' },
   { id: 'ek-sauda.customer-no', labels: { en: 'Customer said no', hi: 'ग्राहक ने नहीं कहा' }, aliases: ['grahak ne nahi kaha', 'customer said no'], category: 'screen', screen: 'ek-sauda', consequential: false, dataVoiceId: 'es-customer-no' },
   { id: 'awaaz-order.pick', labels: { en: 'Choose voice note', hi: 'वॉइस नोट चुनो' }, aliases: ['voice note chuno','check this voice note','voice note check karo','choose voice note'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-pick' },
-  { id: 'awaaz-order.hint', labels: { en: 'Who sent it', hi: 'किसने भेजा' }, aliases: ['kisne bheja','who sent it','this is from'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-hint' },
+  { id: 'awaaz-order.hint', labels: { en: 'Who sent it', hi: 'किसने भेजा' }, aliases: ['kisne bheja','who sent it','this is from','ne bheja hai'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-hint' },
   { id: 'awaaz-order.retry', labels: { en: 'Retry voice note', hi: 'फिर से कोशिश' }, aliases: ['phir try karo','retry','try again'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-retry' },
   { id: 'awaaz-order.cancel', labels: { en: 'Cancel voice note', hi: 'वॉइस नोट रद्द करो' }, aliases: ['radd karo','cancel','stop processing'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-cancel' },
   { id: 'awaaz-order.open', labels: { en: 'Open voice note', hi: 'वॉइस नोट खोलो' }, aliases: ['note kholo','open the note','next note'], category: 'screen', screen: 'awaaz-order', consequential: false, dataVoiceId: 'vn-open' },
@@ -925,7 +925,7 @@ export const SCREEN_ACTIONS: VoiceAction[] = [
   { id: 'records.open-module', labels: { en: 'Open in module', hi: 'मॉड्यूल में खोलो' }, aliases: ['module mein kholo', 'open in module'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-open-module' },
   { id: 'worker-wages.week-prev', labels: { en: 'Previous week', hi: 'पिछला हफ़्ता' }, aliases: ['pichhla hafta', 'previous week'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-week-prev' },
   { id: 'worker-wages.week-next', labels: { en: 'Next week', hi: 'अगला हफ़्ता' }, aliases: ['agla hafta', 'next week'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-week-next' },
-  { id: 'worker-wages.open', labels: { en: 'Open worker', hi: 'कारीगर खोलो' }, aliases: ['karigar kholo', 'open worker'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-open' },
+  { id: 'worker-wages.open', labels: { en: 'Open worker', hi: 'कारीगर खोलो' }, aliases: ['karigar kholo', 'open worker', 'kitna dena hai', 'what do i owe'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-open' },
   { id: 'worker-wages.add-toggle', labels: { en: 'New worker form', hi: 'नया कारीगर' }, aliases: ['naya karigar', 'new worker'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-add-toggle' },
   { id: 'worker-wages.add-name', labels: { en: 'Worker name', hi: 'नाम' }, aliases: ['naam', 'worker name'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-add-name' },
   { id: 'worker-wages.add-phone', labels: { en: 'Worker phone', hi: 'फ़ोन' }, aliases: ['phone', 'worker phone'], category: 'screen', screen: 'worker-wages', consequential: false, dataVoiceId: 'ww-add-phone' },
@@ -1026,8 +1026,11 @@ const NEW_ACTS: NewAct[] = [
   ...['en', 'hi', 'kn', 'mr'].map((l) => ({ id: `picture-bill.lang-${l}`, en: `Bill language ${l}`, hi: `बिल की भाषा ${l}`, aliases: [`bill ${l}`], screen: 'picture-bill', dv: `pb-lang-${l}` })),
   { id: 'guest.picture-listen', en: 'Play the bill aloud', hi: 'बिल सुनाओ', aliases: ['bill sunao'], screen: 'guest', dv: 'guest-pb-listen' },
   // Access hub
-  ...['blindfold', 'deaf', 'signspeak', 'headcontrol', 'notext'].map((m) => ({ id: `access.mode-${m}`, en: `Turn ${m} on or off`, hi: `${m} चालू या बंद`, aliases: [`${m} mode`], screen: 'access', dv: `ax-mode-${m}` })),
-  ...['blindfold', 'deaf-mode', 'sign-speak'].map((m) => ({ id: `access.open-${m}`, en: `Open ${m}`, hi: `${m} खोलो`, aliases: [`${m} kholo`], screen: 'access', dv: `ax-open-${m}` })),
+  // the mode toggles: each one's own name, so "head control chalu karo" matches its start toggle, never the Stop button
+  ...([['blindfold', 'Blindfold Mode', 'ब्लाइंडफ़ोल्ड मोड', 'blindfold'], ['deaf', 'Deaf Mode', 'डेफ़ मोड', 'deaf'], ['signspeak', 'Sign Speak', 'साइन स्पीक', 'sign speak'], ['headcontrol', 'Head Control', 'हेड कंट्रोल', 'head control'], ['notext', 'No-Text Mode', 'नो-टेक्स्ट मोड', 'no text']] as const)
+    .map(([m, en, hi, k]) => ({ id: `access.mode-${m}`, en: `Turn ${en} on or off`, hi: `${hi} चालू या बंद`, aliases: [`${k} mode`, `${k} chalu karo`, `${k} mode chalu karo`, `${k} on`, `${k} mode on`], screen: 'access', dv: `ax-mode-${m}` })),
+  ...([['blindfold', 'Blindfold Mode', 'ब्लाइंडफ़ोल्ड मोड', 'blindfold'], ['deaf-mode', 'Deaf Mode', 'डेफ़ मोड', 'deaf mode'], ['sign-speak', 'Sign Speak', 'साइन स्पीक', 'sign speak']] as const)
+    .map(([m, en, hi, k]) => ({ id: `access.open-${m}`, en: `Open ${en}`, hi: `${hi} खोलो`, aliases: [`${k} kholo`, `open ${k}`], screen: 'access', dv: `ax-open-${m}` })),
   { id: 'access.try-head', en: 'Try Head Control', hi: 'हेड कंट्रोल आज़माओ', aliases: ['try head control'], screen: 'access', dv: 'ax-try-head' },
   // Blindfold
   { id: 'blindfold.camera', en: 'Start the camera', hi: 'कैमरा चालू', aliases: ['camera chalu karo', 'start camera'], screen: 'blindfold', dv: 'bf-camera' },

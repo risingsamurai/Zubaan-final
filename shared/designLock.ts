@@ -136,6 +136,15 @@ const NAMES: Record<DesignLang, Record<string, string>> = {
     dori: 'मागे दोरी', piping: 'पायपिंग', lining: 'अस्तर', princess: 'प्रिन्सेस कट', slit: 'बाजूला चीर',
   },
 };
+// Hindi in Devanagari: the customer's own design page (the owner's app keeps Roman Hindi)
+const HI_DEVA: Record<string, string> = {
+  blouse: 'ब्लाउज़', kurta: 'कुर्ता', 'nf.round': 'गोल गला', 'nf.boat': 'बोट गला', 'nf.v': 'वी गला', 'nf.sweetheart': 'स्वीटहार्ट गला', 'nf.square': 'चौकोर गला', 'nf.high': 'बंद गला',
+  'nb.round': 'पीछे गोल गला', 'nb.deep_u': 'पीछे गहरा यू', 'nb.deep_v': 'पीछे गहरा वी', 'nb.boat': 'पीछे बोट गला', 'nb.square': 'पीछे चौकोर गला', 'nb.keyhole': 'पीछे की-होल',
+  'sl.sleeveless': 'बिना बाजू', 'sl.cap': 'कैप बाजू', 'sl.short': 'छोटी बाजू', 'sl.elbow': 'कोहनी तक बाजू', 'sl.three_quarter': 'तीन-चौथाई बाजू', 'sl.full': 'पूरी बाजू',
+  'ss.puff': 'पफ़', 'ss.bell': 'बेल', 'ln.crop': 'छोटी लंबाई', 'ln.regular': 'आम लंबाई', 'ln.long': 'लंबी लंबाई', 'ln.hip': 'हिप तक', 'ln.knee': 'घुटने तक', 'ln.calf': 'पिंडली तक', 'ln.ankle': 'टखने तक',
+  'op.front_hooks': 'आगे हुक', 'op.back_hooks': 'पीछे हुक', 'op.back_zip': 'पीछे ज़िप', 'op.side_zip': 'बगल में ज़िप',
+  dori: 'पीछे डोरी', piping: 'पाइपिंग', lining: 'अस्तर', princess: 'प्रिंसेस कट', slit: 'बगल में चाक',
+};
 /** The fixed choices of each field (for the screen's pickers); the lengths depend on the garment. */
 export function designChoices(g: DesignGarment): Record<'garment' | 'neckFront' | 'neckBack' | 'sleeve' | 'sleeveStyle' | 'length' | 'opening', readonly string[]> {
   return { garment: ENUMS.garment, neckFront: ENUMS.neckFront, neckBack: ENUMS.neckBack, sleeve: ENUMS.sleeve, sleeveStyle: ENUMS.sleeveStyle, length: g === 'blouse' ? BLOUSE_LEN : KURTA_LEN, opening: ENUMS.opening };
@@ -151,9 +160,9 @@ export function designName(field: string, value: string | null, lang: DesignLang
   const n = N[k] ?? NAMES.en[k] ?? value;
   return field === 'sleeveStyle' ? n.charAt(0).toUpperCase() + n.slice(1) : n;
 }
-/** The spec as short lines (what the chips and the customer page show). */
-export function designLines(spec: DesignSpec, lang: DesignLang): string[] {
-  const N = NAMES[lang] || NAMES.en; const s = cleanDesign(spec);
+/** The spec as short lines (what the chips and the customer page show); script 'deva' = Hindi in Devanagari. */
+export function designLines(spec: DesignSpec, lang: DesignLang, script: 'roman' | 'deva' = 'roman'): string[] {
+  const N = lang === 'hi' && script === 'deva' ? HI_DEVA : NAMES[lang] || NAMES.en; const s = cleanDesign(spec);
   const sleeve = N[`sl.${s.sleeve}`] + (s.sleeveStyle !== 'plain' && s.sleeve !== 'sleeveless' ? ` (${N[`ss.${s.sleeveStyle}`]})` : '');
   const out = [N[s.garment], N[`nf.${s.neckFront}`], N[`nb.${s.neckBack}`], sleeve, N[`ln.${s.length}`], N[`op.${s.opening}`]];
   for (const k of ['dori', 'piping', 'lining', 'princess', 'slit'] as const) if (s[k]) out.push(N[k]);

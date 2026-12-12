@@ -42,7 +42,7 @@ export const DesignLinkPage: React.FC = () => {
   };
   if (err) return <main className="dlk-page" data-testid="dlink-error"><p className="dlk-bad">{t.bad}</p></main>;
   if (!v) return <main className="dlk-page"><p className="dlk-muted">{t.wait}</p></main>;
-  const lines = designLines(v.spec, lang);
+  const lines = designLines(v.spec, lang, 'deva'); // Hindi in Devanagari, like the rest of this page
   return (
     <main className="dlk-page" lang={lang} data-testid="dlink-page">
       <nav className="dlk-langs" aria-label="Language">

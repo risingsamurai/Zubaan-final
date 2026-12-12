@@ -36,7 +36,7 @@ export const SignSpeak: React.FC = () => {
   const speakOut = useCallback(async (text: string) => { setSaid(text); await deviceSay(text, BCP[langRef.current] || 'hi-IN'); }, []);
   const sayAmount = useCallback(() => {
     const n = numRef.current; if (!n) return;
-    void speakOut(SIGN_WORDS[langRef.current].rupees(Number(n).toLocaleString(langRef.current === 'en' ? 'en-IN' : 'en-IN')));
+    void speakOut(SIGN_WORDS[langRef.current].rupees(Number(n).toLocaleString('en-IN')));
     setNum('');
   }, [speakOut]);
 
@@ -120,8 +120,8 @@ export const SignSpeak: React.FC = () => {
           <div className="zb-actions">
             <button type="button" className="zb-btn zb-btn-primary" data-voice="ss-speak" data-testid="ss-speak" disabled={!num} onClick={sayAmount}><Icon name="volume" size={14} className="mr-1 inline" />{pick('Say the amount', 'Rakam bolo')}</button>
             <button type="button" className="zb-btn" data-voice="ss-clear" data-testid="ss-clear" onClick={() => setNum('')}>{pick('Clear', 'Saaf karo')}</button>
-            <button type="button" className="zb-btn" data-voice="ss-word" data-testid="ss-yes" onClick={() => void speakOut(SIGN_WORDS[lang].yes)}>{SIGN_WORDS[lang].yes.replace(/[।.!]+$/, "")}</button>
-            <button type="button" className="zb-btn" data-voice="ss-word" data-testid="ss-no" onClick={() => void speakOut(SIGN_WORDS[lang].no)}>{SIGN_WORDS[lang].no.replace(/[।.!]+$/, "")}</button>
+            <button type="button" className="zb-btn" data-voice="ss-word" data-testid="ss-yes" onClick={() => void speakOut(SIGN_WORDS[lang].yes)}>{SIGN_WORDS[L].yes.replace(/[।.!]+$/, '')}{lang !== L && <small data-lang-native> · {SIGN_WORDS[lang].yes.replace(/[।.!]+$/, '')}</small>}</button>
+            <button type="button" className="zb-btn" data-voice="ss-word" data-testid="ss-no" onClick={() => void speakOut(SIGN_WORDS[lang].no)}>{SIGN_WORDS[L].no.replace(/[।.!]+$/, '')}{lang !== L && <small data-lang-native> · {SIGN_WORDS[lang].no.replace(/[।.!]+$/, '')}</small>}</button>
           </div>
           {said && <p className="ss-said" data-testid="ss-said"><Icon name="volume" size={16} /> {said}</p>}
           <div className="ss-phrases">

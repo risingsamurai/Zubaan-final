@@ -177,7 +177,7 @@ export function parseWorkItems(said: string | null | undefined): Array<{ task: s
     if (!nums.length) continue;
     const n = nums[0];
     const task = words.filter((_, i) => i < n.startWord || i > n.endWord)
-      .filter((w) => !/^(did|made|kiye|kiya|banaye|banaya|today|aaj|yesterday|kal|pieces?|pcs|piece|nag)$/i.test(w))
+      .filter((w) => !/^(did|made|ne|kiye|kiya|banaye|banaya|today|aaj|yesterday|kal|pieces?|pcs|piece|nag)$/i.test(w))
       .join(' ').replace(/[.?!]+$/, '').trim();
     if (task && n.value > 0) out.push({ task, quantity: n.value });
   }

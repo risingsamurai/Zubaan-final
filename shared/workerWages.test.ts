@@ -24,6 +24,8 @@ describe('worker wages (all by code)', () => {
   it('Hindi words and number words', () => {
     expect(parseWorkItems('6 blouse aur 2 alteration')).toEqual([{ task: 'blouse', quantity: 6 }, { task: 'alteration', quantity: 2 }]);
     expect(parseWorkItems('did five blouses').map((x) => x.quantity)).toEqual([5]);
+    // "ne" (Hindi: who did it) is not part of the task
+    expect(parseWorkItems('ne aaj 6 blouse aur 2 alteration kiye')).toEqual([{ task: 'blouse', quantity: 6 }, { task: 'alteration', quantity: 2 }]);
   });
   it('balance: work − advances − payments; paise safe', () => {
     expect(wageBalance({ work: [{ amount: 1000, quantity: 8 }, { amount: 0.3, quantity: 3 }], advances: [{ amount: 500 }], payments: [{ amount: 200 }] })).toEqual({ work: 1000.3, pieces: 11, advances: 500, paid: 200, owed: 300.3 });

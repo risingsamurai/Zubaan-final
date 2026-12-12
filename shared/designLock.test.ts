@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDesignWords, cleanDesign, designCanonical, designLines, designLine, designSketchSvg, defaultDesign } from './designLock.js';
+import { parseDesignWords, cleanDesign, designCanonical, designLines, designLine, designSketchSvg, defaultDesign, designChoices } from './designLock.js';
 
 describe('Design Lock', () => {
   it('reads a spoken design (front and back neck kept apart)', () => {
@@ -32,9 +32,23 @@ describe('Design Lock', () => {
     const s = parseDesignWords('boat neck, puff sleeves, back mein deep U, dori').spec;
     expect(designLines(s, 'en')).toEqual(expect.arrayContaining(['Boat neck', 'Deep U back', 'Short sleeves (puff)', 'Back tie (dori)']));
     expect(designLines(s, 'hi')).toEqual(expect.arrayContaining(['Boat gala', 'Peeche gehra U', 'Peeche dori']));
+    // the customer's page in Hindi: Devanagari, same items in the same order
+    expect(designLines(s, 'hi', 'deva')).toEqual(expect.arrayContaining(['बोट गला', 'पीछे गहरा यू', 'पीछे डोरी']));
+    expect(designLines(s, 'hi', 'deva')).toHaveLength(designLines(s, 'hi').length);
     expect(designLines(s, 'kn').length).toBe(designLines(s, 'mr').length);
     expect(designLine(s, 'en')).toMatch(/approve\?$/);
     expect(designLine(s, 'hi')).toMatch(/bhejoon\?$/);
+  });
+  it('every choice has a word in every language and script (no blank chip)', () => {
+    for (const g of ['blouse', 'kurta'] as const) {
+      const ch = designChoices(g);
+      for (const [field, values] of Object.entries(ch)) for (const v of values) {
+        const spec = cleanDesign({ ...defaultDesign(g), [field]: v, dori: true, piping: true, lining: true, princess: true, slit: true } as any);
+        for (const [l, sc] of [['en', 'roman'], ['hi', 'roman'], ['hi', 'deva'], ['kn', 'roman'], ['mr', 'roman']] as const) {
+          for (const line of designLines(spec, l, sc)) expect(line && !/undefined/.test(line), `${g} ${field}=${v} ${l}/${sc}: ${line}`).toBe(true);
+        }
+      }
+    }
   });
   it('draws front and back as plain SVG with no outside text inside', () => {
     const s = { ...defaultDesign('blouse'), neckBack: 'deep_u' as const, dori: true };

@@ -11,7 +11,7 @@ export const ACCESS_LINES: Record<AccessMode, { en: string; hi: string }> = {
   blindfold: { en: 'Every screen is read aloud; the camera tells you which note you are holding; change is worked out for you.', hi: 'Har screen bolkar sunai deti hai; camera batata hai kaunsa note hai; wapas kitna dena hai, code batata hai.' },
   deaf: { en: 'What the customer says shows as big captions; what you type is said aloud; alerts flash and vibrate.', hi: 'Grahak ki baat bade akshar mein dikhti hai; aap likhte hain, phone bolta hai; alert chamakte aur kaanpte hain.' },
   signspeak: { en: 'Show numbers and signs with your hand; the phone says them aloud in the customer\'s language.', hi: 'Haath se number aur ishaare dikhaiye; phone grahak ki bhasha mein bolta hai.' },
-  headcontrol: { en: 'Turn your head to move the pointer, close your eyes for a moment to tap, smile to say yes.', hi: 'Sir ghumaiye to pointer chalta hai, aankh thodi der band karne se tap hota hai, muskaan se haan.' },
+  headcontrol: { en: 'Turn your head to move the pointer, close your eyes for a moment to tap, smile to say yes.', hi: 'Sir ghumaane se pointer chalta hai, aankh thodi der band karne se button dabta hai, muskaan se haan.' },
   notext: { en: 'The whole shop in pictures and voice: no reading needed.', hi: 'Poori dukaan tasveer aur awaaz mein: padhna zaroori nahi.' },
 };
 export function accessSaid(mode: AccessMode, on: boolean, lang: 'en' | 'hi'): string {
