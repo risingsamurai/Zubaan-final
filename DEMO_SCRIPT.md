@@ -72,7 +72,7 @@ The Live Brain replays the last real run, step by step, with times.
 
 > "Zubaan: the owner speaks, code checks, the customer confirms. No install for the customer."
 
-## New feature: Do Zubaan, Ek Sauda (counter interpreter), about 60 s
+## New feature: Counter Interpreter (was Do Zubaan, Ek Sauda), about 60 s
 
 Use it in place of "three languages at once", or as an extra minute. You need a second person who speaks Tamil or Kannada (or read the customer lines from a phone).
 
@@ -90,13 +90,13 @@ Line to say: *"Gemini only translates. Code checks every number in both directio
 
 Real-key result to quote, if asked: 20 text turns (Hindi⇄Tamil, English⇄Kannada), 0 numbers changed, median 0.6 s per translation.
 
-## New feature: Awaaz Ka Order (voice notes become orders), about 45 s
+## New feature: Voice Note Orders (was Awaaz Ka Order), about 45 s
 
 Have 1 or 2 synthetic notes on the laptop (scripts/fixtures/voice-notes/hi-meena.wav, ta-suresh.wav). Never use a real customer's voice.
 
 | Say / do | What the judges see |
 |---|---|
-| Owner: "Check this voice note." | Awaaz Ka Order opens; the ghost cursor points at "Choose voice note". |
+| Owner: "Check this voice note." | Voice Note Orders opens; the ghost cursor points at "Choose voice note". |
 | Tap it, pick hi-meena.wav and ta-suresh.wav | Two queue rows: "Listening", then "Ready to confirm". |
 | Tap "Show transcript" | The Hindi original and the English translation. Fields carry "heard" or "check this". "Friday tak" shows as a real date, worked out by code from the note's received date. Total ₹1,200 = 2 × ₹600, by code. |
 | Owner: "Make the order." | The usual read-back card. Nothing is saved yet. |
@@ -127,3 +127,13 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 - "verified" unless the check ran on stage.
 - That WhatsApp sends automatically. It needs one tap.
 - 22 languages, or Wispr or Sarvam support. The demo uses Hindi, English and Kannada.
+
+## New feature: Bill Check (was Bill Jaanch), about 45 s
+| Say | Judges see |
+|---|---|
+| Owner: "Check this bill." (or "Bill Jaanch karo") | Bill Check opens; the camera starts; the ghost cursor points at "Open camera". |
+| Hold a printed bill flat for about 1 s | The photo is taken by itself; tap "Check this photo". Progress shows "Reading… N s" with Stop. |
+| (result) | The table with amber/red cells; one line such as "1 thing to check · ₹240 more than expected"; she speaks it and the top findings. All maths by code. |
+| Owner: "Message the supplier about the difference." | The WhatsApp card with a polite message listing the ₹ difference; WhatsApp opens only after "haan"; the owner presses send. |
+| Owner: "Save this bill." → "Haan." | Read-back, then the bill and its item rates are saved; the next bill from this supplier flags a price rise. |
+| Backup line | If Gemini is slow: "Bill upload karo" with the same photo used in rehearsal returns the earlier result at once (cache, labelled "Earlier result"). |
