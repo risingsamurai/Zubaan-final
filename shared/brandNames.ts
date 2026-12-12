@@ -2,7 +2,8 @@
 // replies keep them exactly as written ("Zubaan Command", never "Tongue Command").
 import { COMMAND_FEATURES } from './commandText.js';
 
-const FIXED = ['Zubaan', 'Zubaan Command', 'Gemini', 'haan', 'Hisaab', 'Panch', 'Phone Karega', 'Shop Window'];
+// The Hindi feature names stay protected too: Hindi text still uses them (the English UI shows the English names).
+const FIXED = ['Zubaan', 'Zubaan Command', 'Gemini', 'haan', 'Hisaab', 'Panch', 'Phone Karega', 'Shop Window', ...COMMAND_FEATURES.map((f) => f.label.hi)];
 
 export const DO_NOT_TRANSLATE: string[] = Array.from(new Set([
   ...FIXED,

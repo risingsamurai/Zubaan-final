@@ -960,7 +960,7 @@ export const SCREEN_ACTIONS: VoiceAction[] = [
   { id: 'deal.cancel', labels: { en: "Discard deal", hi: "रुको" }, aliases: ["sauda radd button"], category: 'screen', screen: 'baat-pakki', consequential: false, dataVoiceId: 'deal-cancel' },
   { id: 'deal.reread', labels: { en: "Read again", hi: "फिर से पढ़ो" }, aliases: ["dobara padho button"], category: 'screen', screen: 'baat-pakki', consequential: false, dataVoiceId: 'deal-reread' },
   { id: 'daily-hisaab.open-entry', labels: { en: "Open this entry's order", hi: 'इस एंट्री का ऑर्डर खोलो' }, aliases: ['entry ka order kholo', "open this entry's order"], category: 'screen', screen: 'daily-hisaab', consequential: false, dataVoiceId: 'dh-entry' },
-  { id: 'daily-hisaab.galla', labels: { en: "Galla Milan", hi: "गल्ला मिलान" }, aliases: ["galla milan kholo"], category: 'screen', screen: 'daily-hisaab', consequential: false, dataVoiceId: 'dh-galla' },
+  { id: 'daily-hisaab.galla', labels: { en: "Cash Count", hi: "गल्ला मिलान" }, aliases: ["galla milan kholo", "cash count kholo", "open cash count"], category: 'screen', screen: 'daily-hisaab', consequential: false, dataVoiceId: 'dh-galla' },
   { id: 'shop.new', labels: { en: "New product", hi: "नया प्रोडक्ट" }, aliases: ["naya product jodo"], category: 'screen', screen: 'shop', consequential: false, dataVoiceId: 'shop-new' },
   { id: 'shop.capture', labels: { en: "Take photo", hi: "फोटो लो" }, aliases: ["photo khicho"], category: 'screen', screen: 'shop', consequential: false, dataVoiceId: 'shop-capture' },
   { id: 'shop.requests', labels: { en: "Order requests", hi: "ऑर्डर रिक्वेस्ट" }, aliases: ["order request dikhao"], category: 'screen', screen: 'shop', consequential: false, dataVoiceId: 'shop-requests' },

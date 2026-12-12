@@ -45,6 +45,10 @@ describe('feature names', () => {
     for (const [id, en] of Object.entries(HOME_EN)) expect(tx(HOME_FEATURES.find((f) => f.id === id)!.name), id).toBe(en);
     for (const f of HOME_FEATURES) if (f.id !== 'errands') expect(tx(f.name), f.id).not.toMatch(HINDI_WORDS);
   });
+  it('the Command map shows the English names too', async () => {
+    const { COMMAND_FEATURES } = await import('./commandText.js');
+    for (const f of COMMAND_FEATURES) expect(f.label.en, f.id).not.toMatch(HINDI_WORDS);
+  });
   it('the new English names work by voice for screens outside the module list', async () => {
     const { detectSaakhCommand } = await import('./saakh.js');
     const { detectPanchCommand } = await import('./panch.js');
