@@ -157,6 +157,8 @@ export class Speaker {
   public async speak(text: string, opts: { deviceOnly?: boolean } = {}): Promise<void> {
     // Test hook: tests set window.__zubaanSpokenLog = [] to capture every spoken line.
     if (typeof window !== 'undefined') (window as any).__zubaanSpokenLog?.push(text);
+    // captions (Deaf Mode and the caption bar): every line Zubaan says is also shown, whichever voice plays it
+    if (typeof window !== 'undefined' && text) window.dispatchEvent(new CustomEvent('zubaan:caption', { detail: { who: 'zubaan', text } }));
     if (this.geminiOnly) {
       this.stopAudio();
       this.currentText = text;

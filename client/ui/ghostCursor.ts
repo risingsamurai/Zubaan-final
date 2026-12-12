@@ -36,7 +36,10 @@ function ensure() {
 function resolveEl(target: Element | string | null | undefined): HTMLElement | null {
   if (!target || typeof document === 'undefined') return null;
   if (typeof target !== 'string') return target as HTMLElement;
-  const all = Array.from(document.querySelectorAll(`[data-voice="${target}"]`)) as HTMLElement[];
+  // a voice id ("cut-print") or a CSS selector ('[data-testid="cut-buy"]')
+  const sel = /^[[.#]/.test(target) ? target : `[data-voice="${target}"]`;
+  let all: HTMLElement[] = [];
+  try { all = Array.from(document.querySelectorAll(sel)) as HTMLElement[]; } catch { return null; }
   return all.find((e) => e.offsetParent !== null) || all[0] || null;
 }
 

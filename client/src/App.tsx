@@ -49,6 +49,15 @@ import { AwaazOrder } from '../modules/AwaazOrder.js';
 import { BillCheck } from '../modules/BillCheck.js';
 import { WorkerWages } from '../modules/WorkerWages.js';
 import { Records } from '../modules/Records.js';
+import { SmartCut, smartCutInbox, SMART_CUT_EVENT } from '../modules/SmartCut.js';
+import { DesignLock, designLockInbox, DESIGN_LOCK_EVENT } from '../modules/DesignLock.js';
+import { PictureBill, pictureBillInbox, PICTURE_BILL_EVENT } from '../modules/PictureBill.js';
+import { AccessHub } from '../modules/AccessHub.js';
+import { Blindfold, blindfoldInbox, BLINDFOLD_EVENT } from '../modules/Blindfold.js';
+import { DeafMode } from '../modules/DeafMode.js';
+import { SignSpeak, SIGN_SPEAK_EVENT } from '../modules/SignSpeak.js';
+import { AccessLayers } from '../ui/AccessLayers.js';
+import { setAccess } from '../voice/accessState.js';
 import { UpdatesPanel, type UpdatesView } from '../ui/UpdatesPanel.js';
 import { QrConfirmCard } from '../ui/QrConfirmCard.js';
 import { useDataChanged } from '../voice/dataChanged.js';
@@ -64,7 +73,7 @@ import { emitDataChanged } from '../voice/dataChanged.js';
 import { HelpCard, toggleHelpCard } from '../ui/HelpCard.js';
 import { AnswerCard, type AskAnswerView } from '../ui/AnswerCard.js';
 import { Anuvaad, ANUVAAD_EVENT, ANUVAAD_HEARD_EVENT } from '../modules/Anuvaad.js';
-import { tx, setUiLang, isUpdatesQuestion, isShowQrCommand } from '@zubaan/shared';
+import { tx, setUiLang, isUpdatesQuestion, isShowQrCommand, newFeatureCommand, parseAccessCommand, type AccessMode } from '@zubaan/shared';
 import { parseInterpreterCommand, customerReply, interpreterPillLabel, APP_UNDERSTOOD_LANGS } from '@zubaan/shared';
 
 // ── Initialize action registry with all actions ──
@@ -245,7 +254,7 @@ export const App: React.FC = () => {
   }, []);
   useEffect(() => { refreshShopPending(); }, [refreshShopPending]);
   useDataChanged(refreshShopPending);
-  const [noVoiceBanner, setNoVoiceBanner] = useState<{ text: string; lang: string } | null>(null);
+  const [noVoiceBanner, setNoVoiceBanner] = useState<{ text: string; lang: string; note?: string } | null>(null);
 
   // Gemini Live (hi/en) with the browser recognizer as fallback; same interface as RobustRecognizer.
   const recognizerRef = useRef<HybridEar | null>(null);
@@ -584,7 +593,7 @@ export const App: React.FC = () => {
     recognizerRef.current?.setGeminiOnly(on, on ? { input: cmdLangsRef.current.input, reply: cmdLangsRef.current.reply, hooks: commandHooksRef.current } : null);
     speakerRef.current?.setGeminiOnly(on, (text, reason) => {
       // Gemini could not say the line right (twice) or is not connected: the line stays on screen, never the browser voice
-      setNoVoiceBanner({ text, lang: reason === 'NUMBER_MISMATCH' ? commandText(languageRef.current, 'readOnScreen') : commandText(languageRef.current, 'notConnected') });
+      setNoVoiceBanner({ text, lang: '', note: reason === 'NUMBER_MISMATCH' ? commandText(languageRef.current, 'readOnScreen') : commandText(languageRef.current, 'notConnected') });
       setPillCaption(text);
       setTimeout(() => setNoVoiceBanner(null), 8000);
     });
@@ -1157,6 +1166,57 @@ export const App: React.FC = () => {
             if (r.spoken_reply) await ackThen(r.spoken_reply);
             break;
           }
+          case 'smart_cut_open': {
+            // Smart Cut: the page shows the same plan the voice line used (pattern, layout, cloth to buy)
+            smartCutInbox.input = data.input || null;
+            if (currentScreenRef.current !== 'smart-cut') navigateTo('smart-cut');
+            window.setTimeout(() => { window.dispatchEvent(new CustomEvent(SMART_CUT_EVENT)); void ghostTo('[data-testid="cut-buy"]', 'Smart Cut'); }, 120);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
+          case 'design_lock_open': {
+            // Design Lock: the sketch the owner described (a draft; sending only proposes)
+            if (data.spec) designLockInbox.draft = { spec: data.spec, changed: data.changed || [], customer: data.customer || null, commitment_id: data.commitment_id ?? null };
+            if (currentScreenRef.current !== 'design-lock') navigateTo('design-lock');
+            window.setTimeout(() => { window.dispatchEvent(new CustomEvent(DESIGN_LOCK_EVENT)); void ghostTo('[data-testid="dl-sketches"]', 'Design Lock'); }, 120);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
+          case 'picture_bill_show': {
+            pictureBillInbox.pick = { commitment_id: data.commitment_id ?? null, customer_lang: data.customer_lang ?? null };
+            if (currentScreenRef.current !== 'picture-bill') navigateTo('picture-bill');
+            window.setTimeout(() => { window.dispatchEvent(new CustomEvent(PICTURE_BILL_EVENT)); void ghostTo('[data-voice="pb-listen"]', 'Picture Bill'); }, 120);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
+          case 'access_mode': {
+            // access modes change only this device's screen and voice; the screens that need a camera or mic open too
+            const mode = String(data.mode || '');
+            if (mode === 'menu') { navigateTo('access'); if (r.spoken_reply) await ackThen(r.spoken_reply); break; }
+            const on = data.on !== false;
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            setAccess(mode as AccessMode, on);
+            if (on && mode === 'blindfold' && currentScreenRef.current !== 'blindfold') navigateTo('blindfold');
+            if (on && mode === 'deaf' && currentScreenRef.current !== 'deaf-mode') navigateTo('deaf-mode');
+            if (on && mode === 'signspeak') { if (currentScreenRef.current !== 'sign-speak') navigateTo('sign-speak'); window.setTimeout(() => window.dispatchEvent(new CustomEvent(SIGN_SPEAK_EVENT)), 250); }
+            break;
+          }
+          case 'note_scan': {
+            // Blindfold: the camera opens and reads the note in front of it (a browser asks once for the camera)
+            blindfoldInbox.action = 'scan';
+            if (currentScreenRef.current !== 'blindfold') navigateTo('blindfold');
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            window.setTimeout(() => window.dispatchEvent(new CustomEvent(BLINDFOLD_EVENT)), 150);
+            break;
+          }
+          case 'change_show': {
+            blindfoldInbox.action = 'change';
+            blindfoldInbox.change = { price: Number(data.price), paid: Number(data.paid) };
+            if (currentScreenRef.current !== 'blindfold') navigateTo('blindfold');
+            window.setTimeout(() => window.dispatchEvent(new CustomEvent(BLINDFOLD_EVENT)), 150);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
           case 'bill_camera': {
             // Bill Check: the page opens and the camera starts (a browser permission prompt is the owner's own tap)
             navigateTo('bill-check');
@@ -1665,7 +1725,7 @@ export const App: React.FC = () => {
       }
       if (fromLive) { resumeListening(); return; } // Gemini already answered this turn herself
       // typed "what are the updates" / "QR dikhao": answered by code at once (the same tools Gemini calls), even with no key
-      if (isUpdatesQuestion(said) || isShowQrCommand(said)) {
+      if (isUpdatesQuestion(said) || isShowQrCommand(said) || newFeatureCommand(said) || parseAccessCommand(said)) {
         try {
           const j = await (await fetch('/api/brain/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said, owner_id: 1, context: { language: languageRef.current, selected_commitment_id: selectedCommitmentRef.current } }) })).json();
           if (j?.execution) { await runBrainSteps(j, said, Date.now()); return; }
@@ -1680,7 +1740,7 @@ export const App: React.FC = () => {
         const e2 = recognizerRef.current;
         if (e2?.live.isReady() && e2.live.sendOwnerText(said)) { resumeListening(); return; }
       }
-      setNoVoiceBanner({ text: commandText(languageRef.current, 'geminiDown'), lang: commandText(languageRef.current, 'notConnected') });
+      setNoVoiceBanner({ text: commandText(languageRef.current, 'geminiDown'), lang: '', note: commandText(languageRef.current, 'notConnected') });
       setTimeout(() => setNoVoiceBanner(null), 6000);
       return;
     }
@@ -2447,8 +2507,10 @@ export const App: React.FC = () => {
       const doneLine = pendingProposal.kind === 'order.new' ? t(language).orderAdded : voiceAck(language, 'savedDone');
       setPendingProposal(null);
       if (commandOpenRef.current) emitCommandEvent({ type: 'confirmed', result: data.result });
-      // the counter interpreter stays on its page after the yes (it offers WhatsApp to the customer next)
-      if (!(interpreterController.active() && currentScreenRef.current === 'ek-sauda')) navigateTo('promise-ledger');
+      // the counter interpreter stays on its page after the yes (it offers WhatsApp to the customer next); so do the
+      // screens whose yes saves their own record (a supplier bill, a worker's week, a sealed design): the owner sees it there
+      const staysOnScreen = /^(bill|worker|design)\./.test(String(pendingProposal.kind || ''));
+      if (!staysOnScreen && !(interpreterController.active() && currentScreenRef.current === 'ek-sauda')) navigateTo('promise-ledger');
       setPillCaption(doneLine);
       fetchStats();
       setLedgerRefreshTrigger(prev => prev + 1);
@@ -2803,6 +2865,13 @@ export const App: React.FC = () => {
               <AwaazOrder language={language} speak={speakLine} presentProposal={presentInterpProposal} sendToCustomer={sendDealToCustomer} openOrder={openOrder} />
             )}
             {currentScreen === 'records' && <Records openOrder={openOrder} navigate={(sc) => navigateTo(sc as any)} speak={speakLine} />}
+            {currentScreen === 'smart-cut' && <SmartCut speak={speakLine} />}
+            {currentScreen === 'design-lock' && <DesignLock speak={speakLine} presentProposal={presentInterpProposal} />}
+            {currentScreen === 'picture-bill' && <PictureBill />}
+            {currentScreen === 'access' && <AccessHub navigate={(sc) => navigateTo(sc)} />}
+            {currentScreen === 'blindfold' && <Blindfold speak={speakLine} />}
+            {currentScreen === 'deaf-mode' && <DeafMode />}
+            {currentScreen === 'sign-speak' && <SignSpeak />}
             {currentScreen === 'worker-wages' && (
               <WorkerWages speak={speakLine} presentProposal={presentInterpProposal}
                 offerWhatsApp={(o) => setWaOffer({ name: o.name, message: o.message, wa_url: o.wa_url, app_url: o.app_url, phone: o.phone, link_problem: null, at: Date.now(), opened: null })} />
@@ -2890,7 +2959,7 @@ export const App: React.FC = () => {
         <div className="fixed top-[var(--z-top,4rem)] left-1/2 -translate-x-1/2 z-50 bg-[#161616] border border-amber-500/80 px-6 py-4 rounded-xl shadow-2xl max-w-lg text-center animate-fadeIn">
           <div className="text-base font-medium text-white mb-1.5">{noVoiceBanner.text}</div>
           <div className="text-xs text-amber-400 font-mono">
-            {tKey(language, 'noVoiceNotice', { lang: noVoiceBanner.lang })}
+            {noVoiceBanner.note || tKey(language, 'noVoiceNotice', { lang: noVoiceBanner.lang })}
           </div>
         </div>
       )}
@@ -3099,6 +3168,9 @@ export const App: React.FC = () => {
           </div>
         );
       })()}
+
+      {/* Access modes on every screen (Command included): big captions, Blindfold read-aloud, Head Control, No-Text */}
+      <AccessLayers currentScreen={currentScreen} commandOpen={commandOpen} navigate={(sc) => { if (commandOpenRef.current && sc === 'home') exitCommand(); navigateTo(sc); }} openCommand={openCommand} />
 
       {/* Voice Trace Diagnostics Panel (Ctrl+Shift+D or TopNav Trace button) */}
       <VoiceTracePanel

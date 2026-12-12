@@ -2,7 +2,8 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Icon } from '../ui/Icon';
 import { RecognizerAdapter } from '../voice/recognizer.js';
 import { Speaker, findVoiceForLanguage } from '../voice/speaker.js';
-import { guestT } from '@zubaan/shared';
+import { guestT, pictureBill, todayIst } from '@zubaan/shared';
+import { PictureBillView } from '../ui/PictureBillView';
 import { HelpCard } from '../ui/HelpCard.js';
 import '../src/index.css';
 
@@ -433,6 +434,12 @@ export const GuestPage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* Picture Bill: the same order as pictures (items, notes, moons until the ready day), read aloud on a tap */}
+        <section className="pb-guest" data-testid="guest-picture-bill" aria-label="Picture Bill">
+          <PictureBillView where="guest" compact lang={lang}
+            bill={pictureBill({ customer: data.customer_name, items: data.item, total: data.total_amount, paid: Number(data.total_amount || 0) - Number(data.balance ?? 0), due: data.delivery_date }, todayIst())} />
+        </section>
 
         {/* Save Error Banner */}
         {saveError && (

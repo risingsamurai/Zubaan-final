@@ -6,7 +6,7 @@
 // restricted classifier (/api/command/confirm) and then the plain "haan" goes through the EXISTING confirmation flow.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  COMMAND_FEATURES, commandText, humanStepLabel, commandSuggestions, commandLang,
+  COMMAND_FEATURES, COMMAND_ORBS, commandText, humanStepLabel, commandSuggestions, commandLang,
   COMMAND_EXIT, COMMAND_STOP, COMMAND_CAPABILITIES, COMMAND_WHAT_IS, COMMAND_HOW_WORK, type CommandFeature,
   liveCmdLang, type LangSwitch,
 } from '@zubaan/shared';
@@ -20,6 +20,7 @@ import { recordLatency } from '../voice/latencyStats.js';
 import { uploadVoiceNotes } from './AwaazOrder.js';
 import { VOICE_NOTE_ACCEPT, noteText } from '@zubaan/shared';
 import { useTopbarHidden } from '../ui/topBar.js';
+import { useAccess } from '../voice/accessState.js';
 
 export const COMMAND_EVENT = 'zubaan:command-event';
 export function emitCommandEvent(detail: Record<string, unknown>) {
@@ -299,7 +300,7 @@ export const CommandMode: React.FC<Props> = ({ language, sessionState, pendingPr
     return () => window.removeEventListener('keydown', onKey);
   }, [onExit]);
 
-  const featureByName = (said: string) => COMMAND_FEATURES.find((f) => f.names.includes(said) || f.label.hi.toLowerCase() === said || f.label.en.toLowerCase() === said);
+  const featureByName = (said: string) => [...COMMAND_FEATURES, ...COMMAND_ORBS].find((f) => f.names.includes(said) || f.label.hi.toLowerCase() === said || f.label.en.toLowerCase() === said);
 
   const handle = useCallback(async (text: string, hasPending: boolean): Promise<CommandReply> => {
     const said = text.toLowerCase().replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -318,7 +319,7 @@ export const CommandMode: React.FC<Props> = ({ language, sessionState, pendingPr
     setDetail(null);
     if (COMMAND_CAPABILITIES.test(said)) {
       setN((n) => n.map((x) => (x.kind === 'understood' ? { ...x, status: 'ok', ms: since() } : x)));
-      const lines = COMMAND_FEATURES.filter((f) => f.verdict === 'working').map((f) => `${f.label[L]}: ${f.line[L]}`);
+      const lines = [...COMMAND_FEATURES, ...COMMAND_ORBS].filter((f) => f.verdict === 'working').map((f) => `${f.label[L]}: ${f.line[L]}`);
       return { handled: true, say: `${T('capabilitiesIntro')} ${lines.join(' ')}` };
     }
     if (COMMAND_HOW_WORK.test(said)) {
@@ -390,6 +391,40 @@ export const CommandMode: React.FC<Props> = ({ language, sessionState, pendingPr
   const featurePts = React.useMemo(() => ellipsePoints(COMMAND_FEATURES.length, box.rx, box.ry), [box.rx, box.ry]);
   // node width from the spacing along the orbit (neighbours never touch); phone: icon-only squares
   const nodeW = box.small ? 40 : Math.max(104, Math.min(136, Math.floor(Math.min(999, ...featurePts.flatMap((pt, i) => featurePts.filter((_, j) => j !== i && Math.abs(featurePts[j][1] - pt[1]) < 50).map((q) => Math.abs(q[0] - pt[0])))) - 10)));
+  // the new-feature orbs (inner ring, around the robot). Idle: labelled discs left and right of the robot, kept inside
+  // the outer ring. While plan steps show: small discs hugging the robot, clear of the step circles.
+  const access = useAccess();
+  const busy = orbit.length > 0;
+  const orbSize = busy ? (box.small ? 28 : 34) : box.small ? 36 : 54;
+  const orbOrder = [...COMMAND_ORBS.filter((o) => o.side === 'left'), ...COMMAND_ORBS.filter((o) => o.side === 'right')];
+  const perSide = Math.max(1, Math.ceil(orbOrder.length / 2));
+  const orbPts = React.useMemo(() => {
+    // idle: an arc on each side of the robot (a slightly flattened circle, so the top and bottom orbs stay clear of
+    // the outer ring); busy: a row above and below the robot (desktop) or two small columns beside it (phone), clear of the steps
+    const spread = perSide <= 3 ? 38 : 52;
+    const ang = Array.from({ length: perSide }, (_, i) => (perSide === 1 ? 0 : -spread + (2 * spread * i) / (perSide - 1)) * Math.PI / 180);
+    const pts: Array<[number, number]> = [];
+    const sides: Array<-1 | 1> = [-1, 1];
+    for (const side of sides) {
+      for (let i = 0; i < perSide; i++) {
+        if (busy && box.small) {
+          const col = i % 2; const row = Math.floor(i / 2); const rows = Math.ceil(perSide / 2); const gap = orbSize + 6;
+          pts.push([side * (robotNow / 2 + orbSize / 2 + 6 + col * gap), (row - (rows - 1) / 2) * gap]);
+        } else if (busy) {
+          // the steps sit on the four diagonals, so the orbs take a short row above the robot and one below its label
+          const gap = orbSize + 8;
+          pts.push([(i - (perSide - 1) / 2) * gap, side < 0 ? -(robotNow / 2 + orbSize / 2 + 14) : robotNow / 2 + orbSize / 2 + 30]);
+        } else {
+          const R = robotNow / 2 + orbSize / 2 + (box.small ? 12 : 26);
+          const maxX = Math.max(robotNow / 2 + orbSize / 2 + 4, box.rx - (box.small ? 20 : nodeW / 2) - orbSize / 2 - 10);
+          pts.push([side * Math.min(Math.cos(ang[i]) * R, maxX), Math.sin(ang[i]) * R * (perSide <= 3 ? (box.small ? 0.9 : 1) : (box.small ? 0.92 : 0.86))]);
+        }
+      }
+    }
+    return pts;
+  }, [busy, box.small, box.rx, robotNow, orbSize, nodeW, perSide]);
+  const orbOn = (id: string) => ({ blindfold: access.blindfold, 'deaf-mode': access.deaf, 'sign-speak': access.signspeak, 'head-control': access.headcontrol, 'no-text': access.notext } as Record<string, boolean>)[id] || false;
+  const ORB_TONE: Record<string, string> = { 'smart-cut': '#fbbf24', 'design-lock': '#fb7185', 'picture-bill': '#a78bfa', 'sign-speak': '#34d399', blindfold: '#f472b6', 'deaf-mode': '#60a5fa', 'head-control': '#22d3ee', 'no-text': '#fb923c' };
   useEffect(() => {
     const el = stageRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -491,6 +526,29 @@ export const CommandMode: React.FC<Props> = ({ language, sessionState, pendingPr
                   {!box.small && <span className="zc-dlabel">{f.label[L]}</span>}
                   {box.small && <span className="sr-only">{f.label[L]}</span>}
                   {!ready && !box.small && <span className="zc-wip">{L === 'en' ? 'IN PROGRESS' : 'जारी'}</span>}
+                </button>
+              );
+            })}
+            {/* the new features (Smart Cut, Design Lock, Picture Bill, Sign Speak, Blindfold, Deaf Mode, Head Control, No-Text): glowing
+                orbs right around the robot. A tap (or saying the name) opens the screen in the panel. */}
+            {!busy && (
+              <svg className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible" width="1" height="1" aria-hidden="true">
+                {orbOrder.map((o, i) => <line key={o.id} x1={Math.sign(orbPts[i][0]) * robotNow * 0.36} y1={orbPts[i][1] * 0.5} x2={orbPts[i][0]} y2={orbPts[i][1]} className="zc-orb-link" />)}
+              </svg>
+            )}
+            {orbOrder.map((o, i) => {
+              const [ox, oy] = orbPts[i];
+              return (
+                <button key={o.id} type="button" data-voice="cmd-orb" data-testid="cmd-orb" data-orb={o.id} data-layout={busy ? 'busy' : 'idle'}
+                  onClick={() => { navigateTo(o.screen); setDetail(o); setPanelOpen(true); setSheet(true); setView('result'); }}
+                  title={`${o.label[L]}: ${o.line[L]}`} aria-label={o.label[L]}
+                  style={{ transform: `translate(${ox}px, ${oy}px)`, width: busy || box.small ? orbSize : 96, marginLeft: -(busy || box.small ? orbSize : 96) / 2, marginTop: -orbSize / 2, ['--orb-size' as any]: `${orbSize}px` }}
+                  className={`zc-orb absolute left-1/2 top-1/2 ${orbOn(o.id) ? 'zc-orb-on' : ''}`}>
+                  <span className="zc-orb-disc" style={{ ['--orb' as any]: ORB_TONE[o.id] || '#2dd4bf' }}>
+                    <Icon name={o.id} size={busy ? 15 : box.small ? 17 : 22} />
+                    {!busy && !box.small && <span className="zc-orb-new">{orbOn(o.id) ? 'ON' : 'NEW'}</span>}
+                  </span>
+                  {!busy && !box.small && <span className="zc-orb-label">{o.label[L]}</span>}
                 </button>
               );
             })}

@@ -50,6 +50,22 @@ const P: Record<string, Shape[]> = {
   alert: ['M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
   info: [{ c: [12, 12, 10] }, 'M12 16v-4', 'M12 8h.01'],
   exchange: ['M4 7h16', 'm16 3 4 4-4 4', 'M20 17H4', 'm8 21-4-4 4-4'],
+  scissors: [{ c: [6, 6, 3] }, { c: [6, 18, 3] }, 'M20 4 8.12 15.88', 'M14.47 14.48 20 20', 'M8.12 8.12 12 12'],
+  lock: [{ r: [4, 11, 16, 10, 2] }, 'M8 11V7a4 4 0 0 1 8 0v4', 'M12 15v2'],
+  image: [{ r: [3, 3, 18, 18, 2] }, { c: [9, 9, 2] }, 'm21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21'],
+  eyeOff: ['M9.88 9.88a3 3 0 1 0 4.24 4.24', 'M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68', 'M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61', 'M2 2l20 20'],
+  captions: [{ r: [3, 5, 18, 14, 3] }, 'M7 15h4M15 15h2M7 11h2M13 11h4'],
+  hand: ['M18 11V6a2 2 0 0 0-4 0v5', 'M14 10V4a2 2 0 0 0-4 0v6', 'M10 10.5V6a2 2 0 0 0-4 0v8', 'M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'],
+  face: [{ c: [12, 12, 10] }, 'M8 14s1.5 2 4 2 4-2 4-2', 'M9 9h.01M15 9h.01'],
+  grid: [{ r: [3, 3, 7, 7, 1] }, { r: [14, 3, 7, 7, 1] }, { r: [14, 14, 7, 7, 1] }, { r: [3, 14, 7, 7, 1] }],
+  volume: ['M11 5 6 9H2v6h4l5 4z', 'M15.54 8.46a5 5 0 0 1 0 7.07', 'M19.07 4.93a10 10 0 0 1 0 14.14'],
+  access: [{ c: [12, 4, 2] }, 'M5 8h14', 'M12 8v6', 'm8 21 4-7 4 7'],
+  rupee: ['M6 3h12', 'M6 8h12', 'm6 13 8.5 8', 'M6 13h3', 'M9 13c6.67 0 6.67-10 0-10'],
+  bell: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
+  zap: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
+  ruler: ['M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z', 'm14.5 12.5 2-2', 'm11.5 9.5 2-2', 'm8.5 6.5 2-2', 'm17.5 15.5 2-2'],
+  printer: ['M6 9V2h12v7', 'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2', { r: [6, 14, 12, 8, 0] }],
+  edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'],
 };
 
 /** emoji (from older data) or feature id → line icon */
@@ -64,6 +80,8 @@ const ALIAS: Record<string, string> = {
   ledger: 'notebook', 'promise-ledger': 'notebook', chainmind: 'link', futuresight: 'trending', 'visual-promise': 'camera', 'service-dna': 'wrench', 'daily-hisaab': 'wallet',
   baatcheet: 'messages', baatchet: 'messages', hisaab: 'wallet', anuvaad: 'languages', shop: 'store', galla: 'calculator', 'baat-pakki': 'handshake', saakh: 'shield', 'customer-link': 'link2', 'dispute-twin': 'scale',
   'live-brain': 'cpu', memory: 'archive', 'ek-sauda': 'exchange', 'awaaz-order': 'mic', 'bill-check': 'file', 'worker-wages': 'user', records: 'database',
+  'smart-cut': 'scissors', 'design-lock': 'lock', 'picture-bill': 'image', blindfold: 'eyeOff', 'deaf-mode': 'captions', 'sign-speak': 'hand',
+  'head-control': 'face', 'no-text': 'grid', '✂️': 'scissors', '🔏': 'lock', '🖼️': 'image', '🕶️': 'eyeOff', '♿': 'access', '🤟': 'hand', '🙂': 'face', '🔲': 'grid', '💵': 'rupee', '🪙': 'rupee',
 };
 
 export function iconKey(name: string | undefined | null): string {
