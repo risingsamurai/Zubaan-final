@@ -2607,7 +2607,7 @@ export const App: React.FC = () => {
         />
       )}
       {serverConfig?.demo_db && (
-        <div data-testid="demo-badge" className={`fixed z-50 print:hidden ${commandOpen ? 'left-3 bottom-3' : 'right-3 top-[var(--z-top,4rem)]'}`} data-pos={commandOpen ? 'bottom' : 'top'}><span className="rounded-full border border-amber-500/60 bg-[#1b1608] px-2 py-0.5 text-xs text-amber-300">{tx('Demo data')}</span></div>
+        <div data-testid="demo-badge" className="fixed bottom-3 left-3 z-50 print:hidden"><span className="rounded-full border border-amber-500/60 bg-[#1b1608] px-2 py-0.5 text-xs text-amber-300">{tx('Demo data')}</span></div>
       )}
       {topbarHidden && (
         <div className="sticky top-0 z-40 flex h-7 items-center justify-between border-b border-[#1F1F1F] bg-[#0A0A0A] px-3 md:px-6" data-testid="topbar-strip">
