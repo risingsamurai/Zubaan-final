@@ -31,7 +31,11 @@ const OWN_PATHS: Array<[RegExp, string]> = [
   [/^ek-sauda\.start$/, 'interpreter_start'],
   [/^awaaz-order\.(pick|file|cm-file|drop)$/, 'voice_note_check'],      // the picker opens only on the owner's tap; the cursor points at it
   [/^awaaz-order\.(answer|answer-input)$/, 'voice_note_answer'],
-  [/^awaaz-order\.propose$/, 'voice_note_propose'],     // the counter interpreter: its own Live tool (Gemini pauses once it runs)
+  [/^awaaz-order\.propose$/, 'voice_note_propose'],
+  [/^bill-check\.(camera|upload|file|capture|use|retake)$/, 'bill_check'],   // camera/file open only on the owner's tap; the cursor points
+  [/^bill-check\.save$/, 'bill_save'],
+  [/^bill-check\.message$/, 'bill_message_supplier'],
+  [/^bill-check\.risk$/, 'bill_mark_risk'],     // the counter interpreter: its own Live tool (Gemini pauses once it runs)
 ];
 
 /**

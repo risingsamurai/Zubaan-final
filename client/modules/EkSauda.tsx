@@ -409,7 +409,7 @@ export const EkSauda: React.FC<EkSaudaProps> = ({ language, speak, presentPropos
   return (
     <div className="zb-page" data-testid="es-page" data-active={active ? 'true' : 'false'}>
       <PageHead
-        title={tx('Do Zubaan, Ek Sauda')}
+        title={tx('Counter Dubhashiya')}
         sub={tx('Counter par dubhashiya: aap apni bhasha mein, grahak apni bhasha mein.')}
         actions={<>
           <label className="sr-only" htmlFor="es-lang">{tx('Grahak ki bhasha')}</label>

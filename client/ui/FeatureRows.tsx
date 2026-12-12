@@ -57,7 +57,7 @@ export const FeatureRows: React.FC<Props> = ({ stats, language, highlightedRowId
               <span className={`font-mono text-xs ${sel ? 'text-[#555]' : 'text-[#8A8A8A]'}`}>/0.{i + 1}</span>
               <div className="flex min-w-0 items-center gap-3">
                 <span className={sel ? 'text-[#0A0A0A]' : ready ? 'text-[var(--z-accent,#2DD4BF)]' : 'text-[#8A8A8A]'}><Icon name={f.icon} size={20} /></span>
-                <h3 className="text-xl font-normal tracking-tight">{f.name}</h3>
+                <h3 className="text-xl font-normal tracking-tight">{tx(f.name)}</h3>
                 {!ready && <span className="zr-wip">IN PROGRESS</span>}
               </div>
               <div className="min-w-0">
@@ -73,7 +73,7 @@ export const FeatureRows: React.FC<Props> = ({ stats, language, highlightedRowId
                 )}
                 {nav && (
                   <button type="button" data-voice={`nav-${nav}`} onClick={(e) => { e.stopPropagation(); open(); }}
-                    className={`zc-ghost zc-ghost-sm ${sel ? '!border-black/20 !text-black' : ''}`} aria-label={`${tx('Kholo')} ${f.name}`}>
+                    className={`zc-ghost zc-ghost-sm ${sel ? '!border-black/20 !text-black' : ''}`} aria-label={`${tx('Kholo')} ${tx(f.name)}`}>
                     {tx('Kholo')}<Icon name="arrowLeft" size={12} className="rotate-180" />
                   </button>
                 )}

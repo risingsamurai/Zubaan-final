@@ -227,7 +227,7 @@ export const AwaazOrder: React.FC<{
   return (
     <div className="zb-page" data-testid="vn-page">
       <PageHead
-        title={tx('Awaaz Ka Order')}
+        title={tx('Voice Note Order')}
         sub={tx('Grahak ka voice note daaliye; Zubaan use draft order banati hai.')}
         actions={<>
           <label className="sr-only" htmlFor="vn-hint">{tx('Kisne bheja? naam ya phone')}</label>

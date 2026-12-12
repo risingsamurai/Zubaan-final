@@ -13,6 +13,7 @@ import { gallaRouter } from './routes/galla.js';
 import { dealRouter } from './routes/deal.js';
 import { interpreterRouter } from './routes/interpreter.js';
 import { voiceNotesRouter } from './routes/voiceNotes.js';
+import { billsRouter } from './routes/bills.js';
 import { panchRouter } from './routes/panch.js';
 import { commandRouter } from './routes/command.js';
 import { voiceRouter } from './routes/voice.js';
@@ -37,6 +38,7 @@ const PORT = process.env.PORT || 4000;
 
 app.use(cors());
 app.use('/api/voice-notes', express.json({ limit: '15mb' })); // a 10 MB voice note as base64
+app.use('/api/bills/check', express.json({ limit: '12mb' })); // an 8 MB bill photo as base64
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -61,6 +63,7 @@ app.use('/api', shopRouter);
 app.use('/api', callsRouter);
 app.use('/api', gallaRouter);
 app.use('/api', dealRouter);
+app.use('/api', billsRouter); // Bill Check: read a supplier bill, check it by code
 app.use('/api', voiceNotesRouter); // Awaaz Ka Order: voice notes become draft orders
 app.use('/api', interpreterRouter); // Do Zubaan, Ek Sauda: the counter interpreter
 app.use('/api', panchRouter);

@@ -73,3 +73,4 @@ export * from './sayExamples.js';
 export { transliterateDevanagari, levenshteinDistance } from './resolver.js';
 export * from './interpreter.js';
 export * from './voiceNote.js';
+export * from './billCheck.js';

@@ -85,6 +85,8 @@ export function phoneWords(v: unknown): string {
 export function readbackFor(kind: string, p: ReadbackPayload, lang?: string | null): string | null {
   const s = readbackScript(lang);
   if (!s) return null;
+  // new feature writes (bill.*, worker.*) carry their own code-made read-back in both app languages
+  if ((p as any).readback_en && /^(bill|worker)\./.test(kind)) return String(s === 'en' ? (p as any).readback_en : (p as any).readback_hi || (p as any).readback_en);
   const name = String(p.customer_name || '').trim();
   const W = who(name, s);
   const money = (n: number | undefined) => readbackMoney(n, s);

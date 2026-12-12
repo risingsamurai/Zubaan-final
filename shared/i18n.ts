@@ -1173,11 +1173,11 @@ export function allMemoryUi(): Array<{ lang: VoiceAckLang; key: MemoryUiKey; tex
 // ─────────────────────────────────────────────────────────────
 export type HelpScreen =
   | 'home' | 'promise-ledger' | 'commitment-detail' | 'chainmind' | 'futuresight'
-  | 'visual-promise' | 'dispute-twin' | 'service-dna' | 'daily-hisaab' | 'settings' | 'guest' | 'anuvaad' | 'saakh' | 'shop' | 'galla' | 'baat-pakki' | 'ek-sauda' | 'awaaz-order' | 'command';
+  | 'visual-promise' | 'dispute-twin' | 'service-dna' | 'daily-hisaab' | 'settings' | 'guest' | 'anuvaad' | 'saakh' | 'shop' | 'galla' | 'baat-pakki' | 'ek-sauda' | 'awaaz-order' | 'bill-check' | 'command';
 
 export const HELP_SCREENS: HelpScreen[] = [
   'home', 'promise-ledger', 'commitment-detail', 'chainmind', 'futuresight',
-  'visual-promise', 'dispute-twin', 'service-dna', 'daily-hisaab', 'settings', 'guest', 'anuvaad', 'saakh', 'shop', 'galla', 'baat-pakki', 'ek-sauda', 'awaaz-order', 'command',
+  'visual-promise', 'dispute-twin', 'service-dna', 'daily-hisaab', 'settings', 'guest', 'anuvaad', 'saakh', 'shop', 'galla', 'baat-pakki', 'ek-sauda', 'awaaz-order', 'bill-check', 'command',
 ];
 
 export interface HelpContent { what: string[]; link?: string }
@@ -1199,6 +1199,7 @@ export const HELP_COMMANDS: Record<HelpScreen, string[]> = {
   galla: ['galla gino', '500 ke 5', 'ho gaya', 'expected dikhao', 'aise hi band karo'],
   'baat-pakki': ['sauda suno', 'sauda khatam', 'ruko', 'advance 500', 'phir se padho'],
   'awaaz-order': ['I have a voice note from a customer', 'check this voice note', 'this is from Meena', 'make the order', 'skip this one'],
+  'bill-check': ['check this bill', 'bill jaanch karo', 'save this bill', 'message the supplier about the difference', 'mark Meena\'s order at risk'],
   'ek-sauda': ['interpreter shuru karo', 'grahak Tamil bolta hai', 'nahi, Telugu', 'sauda likho', 'interpreter band karo'],
   command: ['Ravi ka order dikhao', 'aaj ka hisaab', 'ab Tamil mein bolo', 'ruko', 'bahar jao'],
   saakh: ['pichle 3 mahine', 'English mein dikhao', 'share karo', 'print karo', 'link band karo'],
@@ -1222,6 +1223,7 @@ const HELP: Record<VoiceAckLang, Record<HelpScreen, HelpContent>> = {
     command: { what: ['Seedha boliye; Zubaan har kaam ek chhote vaakya mein batate hue karti hai.', 'Gol ghere asli kadam hain: har ghera tabhi jalta hai jab woh kadam sach mein ho jaata hai.', 'Paisa, tareekh ya bhejna ho to woh rukti hai aur aapki "haan" ke baad hi save karti hai.'], link: 'Daayein taraf wahi module dikhta hai jo kaam chal raha hai.' },
     'baat-pakki': { what: ['"Sauda suno" boliye, phir grahak se aaram se mol-bhav kijiye (3 minute tak). Grahak ko bataiye ki baat suni ja rahi hai; awaaz save nahi hoti.', 'Final daam, ek ka ya total, advance aur tareekh code tay karta hai, AI nahi. Kuch saaf na ho to ek-ek sawaal.', 'Order aapke "haan" ke baad hi banta hai. Galti ho to boliye: "advance 300", "naam Ravi Kumar".'], link: 'Order Promise Ledger mein, kaise tay hua uske saath.' },
     'ek-sauda': { what: ['Aap apni bhasha mein, grahak apni bhasha mein boliye; Zubaan dono taraf anuvaad bolti hai.', 'Har number code check karta hai; number badla to woh anuvaad nahi bola jaata.', 'Sauda aapki "haan" ke baad hi save hota hai; grahak ki haan alag likhi jaati hai.'], link: 'Save hua sauda Promise Ledger mein order banta hai. Anuvaad machine ka hai.' },
+    'bill-check': { what: ['Supplier ka bill camera ko dikhaiye ya photo/PDF daaliye; Zubaan use padhti hai.', 'Hisaab, maal ki ginti, pichhla rate, tareekh aur dobara aaya bill: sab code check karta hai.', 'Bill aur photo aapki "haan" ke baad hi save hote hain.'], link: 'Late maal se order par asar FutureSight mein dikhta hai.' },
     'awaaz-order': { what: ['Grahak ka voice note (WhatsApp .ogg bhi) daaliye; Zubaan sunkar draft order banati hai.', 'Tareekh aur kul code nikaalta hai; jo saaf nahi, woh aapse poochti hai.', 'Audio save nahi hota; order aapki "haan" ke baad hi banta hai.'], link: 'Save hua order Promise Ledger mein dikhta hai; grahak ko link WhatsApp se aap bhejte hain.' },
     shop: { what: ['Photo lo aur bolo: kya hai, daam, kitne piece. Daam aur ginti code padhta hai, AI nahi.', 'Grahak dukaan ke link par bolkar order request bhejte hain.', 'Order aapke "haan" ke baad hi banta hai; stock tab hi ghatta hai.'], link: 'Har request Promise Ledger mein order banti hai.' },
     guest: { what: ['Dukaandar ne aapka order bheja hai.', 'Sahi ho to "Haan", galat ho to "Nahi" dabaiye ya boliye.'] },
@@ -1243,6 +1245,7 @@ const HELP: Record<VoiceAckLang, Record<HelpScreen, HelpContent>> = {
     command: { what: ['Just speak; Zubaan does the job and says what it is doing in one short sentence.', 'The circles are real steps: each one lights up only when that step has actually happened.', 'For money, dates or sending it stops and saves only after your "haan".'], link: 'The module for the current job is shown on the right.' },
     'baat-pakki': { what: ['Say "listen to the deal", then haggle with the customer as usual (up to 3 minutes). Tell the customer the talk is being heard; the audio is not saved.', 'Code decides the final price, each or total, advance and date, not AI. Anything unclear is asked one question at a time.', 'The order is made only after your "haan". To correct, say "advance 300" or "naam Ravi Kumar".'], link: 'The order goes to Promise Ledger with how it was agreed.' },
     'ek-sauda': { what: ['You speak your language, the customer speaks theirs; Zubaan says each turn in the other language.', 'Code checks every number; if a number changed, that translation is not spoken.', 'The deal is saved only after your "haan"; the customer\'s yes is noted separately.'], link: 'A saved deal becomes an order in Promise Ledger. Translations are machine-made.' },
+    'bill-check': { what: ['Show a supplier bill to the camera or upload a photo/PDF; Zubaan reads it.', 'Code checks the maths, quantities, past rates, dates and repeated bills.', 'The bill and its photo are saved only after your "haan".'], link: 'An order put at risk by a late delivery shows in FutureSight.' },
     'awaaz-order': { what: ['Drop in a customer\'s voice note (WhatsApp .ogg too); Zubaan listens and makes a draft order.', 'Code works out the date and the total; she asks you only what is unclear.', 'The audio is not saved; the order is made only after your "haan".'], link: 'A saved order shows in Promise Ledger; you send the customer link on WhatsApp.' },
     shop: { what: ['Take a photo and say what it is, the price and how many. Code reads price and count, not AI.', 'Customers send order requests by voice on your shop link.', 'An order is made only after your "haan"; stock drops only then.'], link: 'Each request becomes an order in Promise Ledger.' },
     guest: { what: ['The shop has sent you your order.', 'Tap or say "Haan" if it is right, "Nahi" if not.'] },
@@ -1264,6 +1267,7 @@ const HELP: Record<VoiceAckLang, Record<HelpScreen, HelpContent>> = {
     command: { what: ['ನೇರವಾಗಿ ಹೇಳಿ; Zubaan ಕೆಲಸ ಮಾಡುತ್ತಾ ಒಂದು ಚಿಕ್ಕ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳುತ್ತದೆ.', 'ವೃತ್ತಗಳು ನಿಜವಾದ ಹಂತಗಳು: ಹಂತ ಮುಗಿದಾಗ ಮಾತ್ರ ಬೆಳಗುತ್ತವೆ.', 'ಹಣ, ದಿನಾಂಕ ಅಥವಾ ಕಳುಹಿಸುವುದು "ಹೌದು" ನಂತರವೇ ಉಳಿಸಲಾಗುತ್ತದೆ.'] },
     'baat-pakki': { what: ['"ಡೀಲ್ ಕೇಳು" ಹೇಳಿ, ನಂತರ ಗ್ರಾಹಕರೊಂದಿಗೆ ಚೌಕಾಸಿ ಮಾಡಿ (3 ನಿಮಿಷದವರೆಗೆ). ಧ್ವನಿ ಉಳಿಸುವುದಿಲ್ಲ.', 'ಅಂತಿಮ ಬೆಲೆ, ಮುಂಗಡ, ದಿನಾಂಕ ಕೋಡ್ ನಿರ್ಧರಿಸುತ್ತದೆ.', 'ನಿಮ್ಮ "ಹೌದು" ನಂತರವೇ ಆರ್ಡರ್.'] },
     'ek-sauda': { what: ['ನೀವು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ, ಗ್ರಾಹಕರು ಅವರ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ; Zubaan ಅನುವಾದ ಹೇಳುತ್ತದೆ.', 'ಪ್ರತಿ ಸಂಖ್ಯೆಯನ್ನು ಕೋಡ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.', 'ನಿಮ್ಮ "ಹೌದು" ನಂತರವೇ ಡೀಲ್ ಉಳಿಸಲಾಗುತ್ತದೆ.'] },
+    'bill-check': { what: ['ಸರಬರಾಜುದಾರರ ಬಿಲ್ ಅನ್ನು ಕ್ಯಾಮೆರಾಗೆ ತೋರಿಸಿ ಅಥವಾ ಫೋಟೋ/PDF ಹಾಕಿ.', 'ಲೆಕ್ಕ, ಪ್ರಮಾಣ, ಹಳೆಯ ದರ, ದಿನಾಂಕವನ್ನು ಕೋಡ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.', 'ನಿಮ್ಮ "ಹೌದು" ನಂತರವೇ ಬಿಲ್ ಉಳಿಸಲಾಗುತ್ತದೆ.'], link: 'ತಡವಾದ ಸರಕಿನ ಪರಿಣಾಮ FutureSight ನಲ್ಲಿ ಕಾಣುತ್ತದೆ.' },
     'awaaz-order': { what: ['ಗ್ರಾಹಕರ ವಾಯ್ಸ್ ನೋಟ್ (WhatsApp .ogg ಕೂಡ) ಹಾಕಿ; Zubaan ಕೇಳಿ ಡ್ರಾಫ್ಟ್ ಆರ್ಡರ್ ಮಾಡುತ್ತದೆ.', 'ದಿನಾಂಕ ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತವನ್ನು ಕೋಡ್ ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ; ಸ್ಪಷ್ಟವಿಲ್ಲದ್ದನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತದೆ.', 'ಆಡಿಯೋ ಉಳಿಸುವುದಿಲ್ಲ; ನಿಮ್ಮ "ಹೌದು" ನಂತರವೇ ಆರ್ಡರ್.'], link: 'ಉಳಿಸಿದ ಆರ್ಡರ್ Promise Ledger ನಲ್ಲಿ ಕಾಣುತ್ತದೆ.' },
     shop: { what: ['ಫೋಟೋ ತೆಗೆದು ಹೇಳಿ: ಏನು, ಬೆಲೆ, ಎಷ್ಟು. ಬೆಲೆ ಮತ್ತು ಎಣಿಕೆಯನ್ನು ಕೋಡ್ ಓದುತ್ತದೆ.', 'ಗ್ರಾಹಕರು ಲಿಂಕ್‌ನಲ್ಲಿ ಮಾತಿನಲ್ಲಿ ವಿನಂತಿ ಕಳುಹಿಸುತ್ತಾರೆ.', 'ನಿಮ್ಮ "ಹಾಂ" ನಂತರವೇ ಆರ್ಡರ್.'] },
     guest: { what: ['ಅಂಗಡಿಯವರು ನಿಮ್ಮ ಆರ್ಡರ್ ಕಳುಹಿಸಿದ್ದಾರೆ.', 'ಸರಿಯಾಗಿದ್ದರೆ "ಹಾಂ", ಇಲ್ಲದಿದ್ದರೆ "ಇಲ್ಲ".'] },
@@ -1285,6 +1289,7 @@ const HELP: Record<VoiceAckLang, Record<HelpScreen, HelpContent>> = {
     command: { what: ['थेट बोला; Zubaan काम करताना एका छोट्या वाक्यात सांगते.', 'वर्तुळे खरी पायरी आहेत: पायरी पूर्ण झाल्यावरच उजळतात.', 'पैसे, तारीख किंवा पाठवणे "हो" नंतरच जतन होते.'] },
     'baat-pakki': { what: ['"सौदा ऐका" म्हणा, मग ग्राहकाशी घासाघीस करा (3 मिनिटांपर्यंत). आवाज साठवला जात नाही.', 'अंतिम किंमत, आगाऊ, तारीख कोड ठरवतो.', 'तुमच्या "हो" नंतरच ऑर्डर.'] },
     'ek-sauda': { what: ['तुम्ही तुमच्या भाषेत, ग्राहक त्यांच्या भाषेत बोला; Zubaan भाषांतर बोलते.', 'प्रत्येक आकडा कोड तपासतो.', 'तुमच्या "हो" नंतरच सौदा जतन होतो.'] },
+    'bill-check': { what: ['पुरवठादाराचे बिल कॅमेऱ्याला दाखवा किंवा फोटो/PDF टाका.', 'हिशोब, प्रमाण, जुना दर, तारीख कोड तपासतो.', 'तुमच्या "हो" नंतरच बिल जतन होते.'], link: 'उशिरा मालाचा परिणाम FutureSight मध्ये दिसतो.' },
     'awaaz-order': { what: ['ग्राहकाची व्हॉइस नोट (WhatsApp .ogg सुद्धा) टाका; Zubaan ऐकून ड्राफ्ट ऑर्डर बनवते.', 'तारीख आणि एकूण रक्कम कोड काढतो; जे स्पष्ट नाही तेच विचारते.', 'ऑडिओ जतन होत नाही; तुमच्या "हो" नंतरच ऑर्डर बनते.'], link: 'जतन केलेली ऑर्डर Promise Ledger मध्ये दिसते.' },
     shop: { what: ['फोटो काढा आणि सांगा: काय, किंमत, किती. किंमत आणि संख्या कोड वाचतो.', 'ग्राहक लिंकवर बोलून विनंती पाठवतात.', 'तुमच्या "हो" नंतरच ऑर्डर.'] },
     guest: { what: ['दुकानदाराने तुमचा ऑर्डर पाठवला आहे.', 'बरोबर असेल तर "हो", नाहीतर "नाही".'] },

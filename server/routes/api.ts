@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { applyBillSave } from '../bills.js';
 import { clearSummaryCache, dueThisWeek, dailyHisaab, riskList, summaryStats } from '../summaries.js';
 import { voiceMode } from '../voiceMode.js';
 import crypto from 'crypto';
@@ -771,6 +772,11 @@ export function executeProposal(proposalId: number, ownerId: number) {
     // Memory is not hash-chained: an additive owner_memory row, saved or removed only here, after the yes.
     const out = applyMemoryProposal(ownerId, proposalRow.kind, payload);
     broadcastDataChange('memory.updated');
+    return out;
+  } else if (proposalRow.kind === 'bill.save') {
+    // Bill Check: an additive bills row + supplier_prices, and the owner's own bill image (not hash-chained)
+    const out = applyBillSave(ownerId, payload);
+    broadcastDataChange('bill.saved');
     return out;
   } else if (proposalRow.kind === 'service.add') {
     // Real schema: service_entries hang off an asset, and the asset off the customer.

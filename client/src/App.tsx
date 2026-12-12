@@ -46,6 +46,7 @@ import { Galla, gallaController } from '../modules/Galla.js';
 import { BaatPakki, dealController, DEAL_TRACE_EVENT } from '../modules/BaatPakki.js';
 import { EkSauda, interpreterController } from '../modules/EkSauda.js';
 import { AwaazOrder } from '../modules/AwaazOrder.js';
+import { BillCheck } from '../modules/BillCheck.js';
 import { useDataChanged } from '../voice/dataChanged.js';
 import { saakhSummary, type SaakhReportData } from '../modules/SaakhReport.js';
 import { Settings } from '../modules/Settings.js';
@@ -1107,6 +1108,15 @@ export const App: React.FC = () => {
             window.setTimeout(() => {
               window.dispatchEvent(new CustomEvent('zubaan:voice-note-pick', { detail: { hint: String(data.hint || '') } }));
               void ghostTo('[data-voice="vn-pick"]', tx('Voice note chuniye'));
+            }, 150);
+            break;
+          }
+          case 'bill_camera': {
+            // Bill Check: the page opens and the camera starts (a browser permission prompt is the owner's own tap)
+            navigateTo('bill-check');
+            window.setTimeout(() => {
+              window.dispatchEvent(new CustomEvent('zubaan:bill-camera'));
+              void ghostTo('[data-voice="bc-camera"]', tx('Camera kholo'));
             }, 150);
             break;
           }
@@ -2731,6 +2741,10 @@ export const App: React.FC = () => {
             )}
             {currentScreen === 'awaaz-order' && (
               <AwaazOrder language={language} speak={speakLine} presentProposal={presentInterpProposal} sendToCustomer={sendDealToCustomer} openOrder={openOrder} />
+            )}
+            {currentScreen === 'bill-check' && (
+              <BillCheck language={language} speak={speakLine} presentProposal={presentInterpProposal}
+                offerWhatsApp={(o) => setWaOffer({ name: o.name, message: o.message, wa_url: o.wa_url, app_url: '', phone: null, link_problem: null, at: Date.now(), opened: null })} />
             )}
             {currentScreen === 'saakh' && (
               <Saakh

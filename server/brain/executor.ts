@@ -13,6 +13,7 @@ import { basicSearch, resolveReferenceSync } from '../search/meaning.js';
 import { searchStepResult, resolveStepResult, STEP_RESULTS } from '../search/present.js';
 import { prepareWhatsApp, phoneFromWords } from '../whatsapp.js';
 import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../voiceNotes.js';
+import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
 import { affectedByDelay, findOpenPart, riskDetails, dayLabel } from '../chain.js';
 
 const SHOP_TOOLS = new Set(['customer_balance', 'order_status', 'orders_due', 'earnings', 'at_risk_orders', 'open_disputes']);
@@ -105,6 +106,40 @@ export function executePlan(
       continue;
     }
 
+    // ── Bill Check: the camera opens on the page; save / at-risk only propose; the supplier message reuses wa_offer ──
+    if (tool === 'bill_check') {
+      const line = planLang === 'en' ? 'Show me the bill; the camera is open.' : 'Bill dikhaiye; camera khula hai.';
+      report.results.push({ step, success: true, action_type: 'nav', executed_immediately: true, result_data: { client_action: 'bill_camera' }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    if (tool === 'bill_save' || tool === 'bill_message_supplier' || tool === 'bill_mark_risk') {
+      const chk = latestCheck(ownerId);
+      if (!chk) {
+        const line = planLang === 'en' ? 'Show me a bill first.' : 'Pehle bill dikhaiye.';
+        report.results.push({ step, success: false, action_type: 'ui', executed_immediately: false, error: 'BILL_CHECK_GONE', spoken_reply: line });
+        report.overall_reply = line;
+        continue;
+      }
+      try {
+        if (tool === 'bill_save') pushProposal(report, step, proposeBillSave(ownerId, chk.id, ownerLang).proposal);
+        else if (tool === 'bill_mark_risk') pushProposal(report, step, proposeBillRisk(ownerId, chk.id, { app_lang: ownerLang, customer: args.customer }).proposal);
+        else {
+          const m = billSupplierMessage(ownerId, chk.id, ownerLang);
+          const who = chk.extract.supplier.value || (planLang === 'en' ? 'the supplier' : 'supplier');
+          const line = !m.has_findings
+            ? (planLang === 'en' ? 'This bill has no difference to send.' : 'Is bill mein bhejne layak koi farq nahi hai.')
+            : (planLang === 'en' ? `Shall I open WhatsApp with this message for ${who}?` : `${who} ke liye yeh message WhatsApp mein kholoon?`);
+          report.results.push({ step, success: m.has_findings, action_type: 'read', executed_immediately: true, result_data: m.has_findings ? { client_action: 'wa_offer', customer_name: who, message: m.text, wa_url: m.wa_url, app_url: '', phone: null } : {}, spoken_reply: line });
+          report.overall_reply = line;
+        }
+      } catch (e) {
+        const line = e instanceof BillError ? e.message : (planLang === 'en' ? 'That did not work. Try again.' : 'Nahi hua. Dobara try kijiye.');
+        report.results.push({ step, success: false, action_type: 'ui', executed_immediately: false, error: e instanceof BillError ? e.code : 'BILL_INTERNAL', spoken_reply: line });
+        report.overall_reply = line;
+      }
+      continue;
+    }
     // ── Awaaz Ka Order: the picker opens only on a real tap, so the ghost cursor points at it. Answers are parsed by
     //    code from the owner's own words (rawUtterance); the model's values are never used for numbers. ──
     if (tool === 'voice_note_check') {

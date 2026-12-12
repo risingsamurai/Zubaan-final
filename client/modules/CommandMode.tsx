@@ -450,7 +450,7 @@ export const CommandMode: React.FC<Props> = ({ language, sessionState, pendingPr
     if (!audio.length) return;
     setVnMsg(noteText(L === 'en' ? 'en' : 'hi', 'processing'));
     const err = await uploadVoiceNotes(audio, '');
-    setVnMsg(err || (L === 'en' ? 'Voice note added: see Awaaz Ka Order.' : 'Voice note jud gaya: Awaaz Ka Order dekhiye.'));
+    setVnMsg(err || (L === 'en' ? 'Voice note added: see Voice Note Orders.' : 'Voice note jud gaya: Voice Note Order dekhiye.'));
   };
   return (
     <div onDragOver={(e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); }} onDrop={(e) => { if (e.dataTransfer?.files?.length) { e.preventDefault(); void addNotes(Array.from(e.dataTransfer.files)); } }} className="zc-root fixed inset-x-0 bottom-0 top-[var(--z-top,4rem)] z-40 flex flex-col bg-[var(--z-bg,#0B0F14)] text-white" data-testid="command" data-robot={shownRobot}>
