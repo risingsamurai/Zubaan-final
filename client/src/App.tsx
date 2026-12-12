@@ -2722,7 +2722,12 @@ export const App: React.FC = () => {
             </section>
 
             <FeatureRows stats={stats as any} language={language} highlightedRowId={highlightedRowId}
-              onOpen={(f) => { if (f.screen === 'command') openCommand(); else if (f.screen && f.screen !== 'home') navigateTo(f.screen as any); }} />
+              onOpen={(f) => {
+                if (f.screen === 'command') openCommand();
+                else if (f.screen === 'updates') void fetch(`/api/updates?lang=${language}`).then((r) => r.json()).then((u) => setUpdatesView({ items: u.items || [], all_clear: !!u.all_clear, checked_at: u.checked_at })).catch(() => undefined);
+                else if (f.screen === 'qr') void fetch('/api/brain/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: String(language).startsWith('en') ? 'show the QR' : 'QR dikhao', owner_id: 1 }) }).then((r) => r.json()).then((j) => j?.execution && runBrainSteps(j, 'QR', Date.now())).catch(() => undefined);
+                else if (f.screen && f.screen !== 'home') navigateTo(f.screen as any);
+              }} />
             <section className="border-t border-[#1F1F1F] px-6 pt-8 md:px-12" data-testid="home-architecture">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">{tx("Kaise kaam karta hai")}</h2>

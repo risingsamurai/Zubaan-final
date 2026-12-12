@@ -57,5 +57,9 @@ describe('feature names', () => {
     expect(detectSaakhCommand('Saakh dikhao')).not.toBeNull();
     expect(detectPanchCommand('call the mediator')).toEqual({ kind: 'open', name: null });
     expect(detectPanchCommand('panch bulao')).toEqual({ kind: 'open', name: null });
+    // the English examples shown on the home rows work as said
+    expect(resolveModule('open customer chats').matched?.id).toBe('baatchet');
+    expect(detectPanchCommand('call the mediator for Imran')).toEqual({ kind: 'open', name: 'imran' }); // names are matched lower-case, as for "call the panch for"
+    expect(detectSaakhCommand('show the shop credit report')).not.toBeNull();
   });
 });
