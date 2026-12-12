@@ -175,3 +175,19 @@ Before the demo: start the server, then in a second terminal `npm run share` (pr
 | Owner: "QR dikhao" (or "show the QR") | The QR gets bigger. |
 | Customer scans it with their phone and presses yes | The owner's card flips to "✓ Customer confirmed" by itself. |
 | Backup line | Through the share address, only the customer page opens: the owner app answers 403. |
+
+## New: the 8 features in Zubaan Command, about 2 minutes
+Open Zubaan Command: 8 glowing orbs sit around the robot (Smart Cut, Design Lock, Picture Bill, Sign Speak on the left; Blindfold Mode, Deaf Mode, Head Control, No-Text Mode on the right). Every line below also works typed into the command box, and every feature has a home row.
+Before the demo: use Chrome or Edge on `localhost` or the https share address (the camera and mic open only there); allow the camera once; the Gemini key on the server is needed only for reading a note and for translation.
+| Say | Judges see |
+|---|---|
+| "Smart cut blouse bust 36, waist 30" | Smart Cut opens beside the robot: "Buy 1.00 m of 44-inch cloth", the pattern pieces, the pieces laid on the cloth. Press "Print full size": A4 sheets at 1:1 with a 5 cm test square. |
+| "Design lock boat neck, puff sleeves, Sunita ke liye, bhej do" | Front and back sketches; the read-back asks for the yes. "Haan" saves it with a fingerprint and opens the WhatsApp link card. On a phone the customer presses "Haan, yahi mera design hai": the owner's list turns to Approved with the seal. |
+| "Picture bill dikhao" | The bill as notes, coins, the item and moons for the nights left; the big speaker reads it in the customer's language. |
+| "Deaf mode chalu karo" | Big captions of every line, on every screen; type a reply and the phone says it in the customer's language. |
+| "Blindfold mode chalu karo", then "365 ka bill, 500 diye, kitna wapas" | Every screen is read aloud; the change: ₹135, drawn as notes. Hold a note to the webcam and press Space: it says which note (with the key). |
+| "Sign speak chalu karo" | The webcam opens; show 3 fingers, then 5 + 2, then thumb + little finger: ₹37 shows and is said aloud in the customer's language. |
+| "Head control chalu karo" | Turn your head: the pointer follows; blink on a button to tap it; smile on a yes card. |
+| "No text mode chalu karo" | Big picture tiles, no words; each says its name. |
+| Backup line | Every orb and home row opens its screen by tap; every mode has a switch on the Access screen ("access kholo"). |
+Say: "Sign Speak uses simple counting signs, not full sign language." Do not claim note reading or translation accuracy: they were not tested with a real key.

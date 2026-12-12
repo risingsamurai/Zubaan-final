@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { DO_NOT_TRANSLATE } from '../shared/brandNames.js';
+import { launchChromium } from './zb-harness.js';
 
 const PORT = 4478;
 const BASE = `http://localhost:${PORT}`;
@@ -58,7 +59,7 @@ function offenders(text: string, names: string[], mode: string): string[] {
   const env: Record<string, string | undefined> = { ...process.env, PORT: String(PORT), ZUBAAN_DATA_DIR: dir, AUDIO_DIR: path.join(dir, 'audio'), PUBLIC_BASE_URL: '', GEMINI_API_KEY: '', GROQ_API_KEY: '', ZUBAAN_VOICE_MODE: 'gemini_only' };
   const server = spawn(process.execPath, [path.join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'index.ts'], { cwd: path.join(root, 'server'), env, stdio: 'ignore' });
   let failed = 0;
-  const b = await chromium.launch();
+  const b = await launchChromium(chromium);
   try {
     for (let i = 0; i < 60; i++) { try { await fetch(`${BASE}/api/config`); break; } catch { await sleep(500); } }
     await fetch(`${BASE}/api/demo-reset`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); // demo orders + memory rows
