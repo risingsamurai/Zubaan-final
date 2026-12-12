@@ -157,4 +157,5 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 | Owner: "Kitna paisa baaki hai?" / "Who owes the most?" | "₹… is still to collect." / "<name> owes the most: ₹…", with the matching card and the Customers tab sorted by balance. |
 | Owner: "Show overdue orders." | The table filters to Overdue; click a row: the side drawer shows the full order with "Open in module". |
 | Owner: "Export this." | The CSV of the current view downloads (every row, not just the page). |
+| Owner: "Word mein export karo." | A .docx downloads: cover page, summary, every tab, bill photos, page numbers. |
 | Backup line | Click the Overdue card, then a row, then "Export CSV" by hand: the same results without voice. |

@@ -70,6 +70,9 @@ async function main() {
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.locator('[data-testid="rc-page"] [data-voice="rc-export"]').click()]);
       const csv = fs.readFileSync(await dl.path(), 'utf8');
       ok(/^﻿?id,customer/.test(csv) && csv.trim().split('\n').length > 1, `${label}: CSV downloads (${csv.trim().split('\n').length - 1} rows)`);
+      const [wd] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.locator('[data-testid="rc-page"] [data-voice="rc-export-word"]').click()]);
+      const docx = fs.readFileSync(await wd.path());
+      ok(docx.subarray(0, 2).toString() === 'PK' && docx.length > 5000 && wd.suggestedFilename().endsWith('.docx'), `${label}: Word file downloads (${wd.suggestedFilename()}, ${docx.length} bytes)`);
       ok(errors.length === 0, `${label}: no page errors ${errors.slice(0, 2).join(' | ')}`);
       ok(failed.length === 0, `${label}: no failed Records calls ${failed.slice(0, 2).join(' ')}`);
       await ctx.close();

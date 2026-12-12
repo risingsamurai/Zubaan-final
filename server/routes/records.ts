@@ -1,6 +1,7 @@
 // server/routes/records.ts — Records: read-only endpoints (GET only). Mounted at /api.
 import express from 'express';
 import { recordsSummary, recordsList, recordsCsv, recordsDetail } from '../records.js';
+import { recordsDocx } from '../recordsDocx.js';
 
 export const recordsRouter = express.Router();
 const owner = (req: express.Request) => Number(req.query.owner_id || 1);
@@ -17,4 +18,12 @@ recordsRouter.get('/records/export.csv', (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
     res.send(csv);
   } catch { res.status(500).json({ error: 'RECORDS_INTERNAL', message: 'Export failed.', next_step: 'Try again.' }); }
+});
+recordsRouter.get('/records/export.docx', async (req, res) => {
+  try {
+    const { name, buffer } = await recordsDocx(owner(req), req.query as any);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+    res.send(buffer);
+  } catch { res.status(500).json({ error: 'RECORDS_INTERNAL', message: 'Word export failed.', next_step: 'Try again, or use the CSV export.' }); }
 });

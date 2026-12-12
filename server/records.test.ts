@@ -121,4 +121,34 @@ describe('Records', () => {
   it('supplier payments are "not tracked yet" (null, never 0)', async () => {
     expect((await get('/records/summary')).body.spent.supplier_payments).toBeNull();
   });
+  it('Word export: every tab with all rows, summary totals, saved bill photo, read back from the .docx', async () => {
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const fs = await import('node:fs'); const path = await import('node:path');
+    const { dataDir } = await import('./db.js');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    fs.mkdirSync(path.join(dataDir, 'bills'), { recursive: true });
+    fs.writeFileSync(path.join(dataDir, 'bills', 'rec-test.png'), png);
+    db.prepare(`INSERT INTO bills (owner_id, supplier, bill_number, bill_date, total, extract_json, findings_json, image_file, image_mime, sha256, created_at) VALUES (?, 'Sharma Textiles', 'ST-2', ?, 0, '{}', '[]', 'rec-test.png', 'image/png', 'y', ?)`).run(O, istToday(), nowIso);
+    const before = snapshot();
+    const r = await fetch(`${base}/api/records/export.docx?period=all&lang=en&owner_id=${O}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('wordprocessingml');
+    const files = unzipSync(new Uint8Array(await r.arrayBuffer()));
+    const xml = strFromU8(files['word/document.xml']);
+    const tables = xml.split('<w:tbl>').slice(1).map((t) => (t.match(/<w:tr[ >]/g) || []).length - 1); // minus the header row
+    // summary (10 lines), orders 4, payments 4 (2 payment events + 2 advances), customers 2 (cancelled-only Sita left out),
+    // suppliers 1, workers 1, activity 11 (6 chain events + 5 spending records)
+    expect(tables).toEqual([10, 4, 4, 2, 1, 1, 11]);
+    expect(xml).toContain('₹2,600'); expect(xml).toContain('₹1,200'); expect(xml).toContain('₹2,250'); expect(xml).toContain('₹350');
+    expect(xml).toContain('not tracked yet');
+    expect(xml).toContain('Records Test Shop');
+    expect(Object.keys(files).filter((f) => f.startsWith('word/media/'))).toHaveLength(1);
+    expect(xml).toContain('w:orient="landscape"'); // orders + workers tables are wide
+    const footer = Object.keys(files).filter((f) => /word\/footer\d*\.xml/.test(f)).map((f) => strFromU8(files[f])).join('');
+    expect(footer).toContain('PAGE'); expect(footer).toContain('NUMPAGES');
+    const hi = unzipSync(new Uint8Array(await (await fetch(`${base}/api/records/export.docx?period=all&lang=hi&owner_id=${O}`)).arrayBuffer()));
+    const hx = strFromU8(hi['word/document.xml']);
+    expect(hx).toContain('कुल कमाई'); expect(hx).toContain('Noto Sans Devanagari');
+    expect(snapshot()).toBe(before); // export never writes
+  });
 });
