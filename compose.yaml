@@ -1,0 +1,23 @@
+services:
+  zubaan:
+    build: .
+    container_name: zubaan
+    ports:
+      - "3000:3000"
+    environment:
+      # No API keys required: rules/fake LLM mode + browser speech fallback.
+      # Optional keys can be added here later (GROQ_API_KEY, SARVAM_API_KEY, ...)
+      PORT: "3000"
+      # Optional Gemini brain: export GEMINI_API_KEY in your shell before `docker compose up`.
+      # Empty = Classic rules mode (the app still starts and works without it).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ZUBAAN_DATA_DIR: /data
+      AUDIO_DIR: /data/audio
+      # PUBLIC_BASE_URL is derived from the request host, so guest links
+      # automatically point at http://localhost:3000/c/<token>
+    volumes:
+      - zubaan-data:/data
+    restart: unless-stopped
+
+volumes:
+  zubaan-data:

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+data/*.db
+data/*.db-*
+data/*.db.backup*
+server/data/*.db*
+server/data/*.db.backup*
+server/data/audio/*
+!server/data/audio/.gitkeep
+cloudflared.exe
+data/audio/*
+!data/audio/.gitkeep
+!data/.gitkeep
+.env
+*.tsbuildinfo
+server/data-demo/
+server/data-demo-ravi/

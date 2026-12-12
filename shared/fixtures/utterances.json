@@ -1,0 +1,117 @@
+[
+  { "input": "haan", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "haan ji", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "हाँ", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "हां", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "sahi hai", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "theek hai", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "ठीक है", "lang": "hi-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "yes", "lang": "en-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "ok", "lang": "en-IN", "expected": { "intent": "confirm.yes" } },
+  { "input": "confirm", "lang": "en-IN", "expected": { "intent": "confirm.yes" } },
+
+  { "input": "nahi", "lang": "hi-IN", "expected": { "intent": "confirm.no" } },
+  { "input": "नहीं", "lang": "hi-IN", "expected": { "intent": "confirm.no" } },
+  { "input": "galat hai", "lang": "hi-IN", "expected": { "intent": "confirm.no" } },
+  { "input": "cancel", "lang": "en-IN", "expected": { "intent": "confirm.no" } },
+  { "input": "no", "lang": "en-IN", "expected": { "intent": "confirm.no" } },
+
+  { "input": "band karo", "lang": "hi-IN", "expected": { "intent": "session.stop" } },
+  { "input": "stop", "lang": "en-IN", "expected": { "intent": "session.stop" } },
+  { "input": "बंद करो", "lang": "hi-IN", "expected": { "intent": "session.stop" } },
+  { "input": "ruko", "lang": "hi-IN", "expected": { "intent": "session.stop" } },
+
+  { "input": "Promise Ledger pe jao", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "promise-ledger" } },
+  { "input": "FutureSight kholiye", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "futuresight" } },
+  { "input": "ChainMind kholiye", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "chainmind" } },
+  { "input": "go to ServiceDNA", "lang": "en-IN", "expected": { "intent": "nav.open", "module": "service-dna" } },
+  { "input": "home", "lang": "en-IN", "expected": { "intent": "nav.open", "module": "home" } },
+  { "input": "history dikhao", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "history" } },
+  { "input": "peeche jao", "lang": "hi-IN", "expected": { "intent": "nav.back" } },
+  { "input": "back", "lang": "en-IN", "expected": { "intent": "nav.back" } },
+
+  { "input": "sab kuch Hindi mein karo", "lang": "hi-IN", "expected": { "intent": "lang.switch", "entities": { "language": "hi-IN" } } },
+  { "input": "Kannada mein bolo", "lang": "hi-IN", "expected": { "intent": "lang.switch", "entities": { "language": "kn-IN" } } },
+  { "input": "switch to English", "lang": "en-IN", "expected": { "intent": "lang.switch", "entities": { "language": "en-IN" } } },
+  { "input": "मराठी मध्ये बोला", "lang": "mr-IN", "expected": { "intent": "lang.switch", "entities": { "language": "mr-IN" } } },
+
+  { "input": "kya kar sakte ho?", "lang": "hi-IN", "expected": { "intent": "help" } },
+  { "input": "help", "lang": "en-IN", "expected": { "intent": "help" } },
+
+  { "input": "Sharma ji, 2000 ka, 1000 advance, 4 din ke baad pay karna hai", "lang": "hi-IN", "expected": { "intent": "order.new", "entities": { "customer_name": "Sharma ji", "total_amount": 2000, "advance_paid": 1000, "balance": 1000 } } },
+  { "input": "sharma ji do hazaar ka ek hazaar advance char din baad", "lang": "hi-IN", "expected": { "intent": "order.new", "entities": { "customer_name": "Sharma ji", "total_amount": 2000, "advance_paid": 1000, "balance": 1000 } } },
+  { "input": "Gupta ji 5000 ka order 2000 advance", "lang": "hi-IN", "expected": { "intent": "order.new", "entities": { "customer_name": "Gupta ji", "total_amount": 5000, "advance_paid": 2000, "balance": 3000 } } },
+  { "input": "naya order Verma ji 3000", "lang": "hi-IN", "expected": { "intent": "order.new", "entities": { "customer_name": "Verma ji" } } },
+
+  { "input": "Sharma ji ne 500 aur diye", "lang": "hi-IN", "expected": { "intent": "order.payment", "entities": { "customer_name": "Sharma ji", "amount": 500 } } },
+  { "input": "Gupta ji ne 1000 diya", "lang": "hi-IN", "expected": { "intent": "order.payment", "entities": { "customer_name": "Gupta ji", "amount": 1000 } } },
+
+  { "input": "Sharma ji ka delivery Friday kar do", "lang": "hi-IN", "expected": { "intent": "order.date", "entities": { "customer_name": "Sharma ji" } } },
+
+  { "input": "kal wale 20 shirts mein 5 blue 15 black", "lang": "hi-IN", "expected": { "intent": "order.amend" } },
+
+  { "input": "aaj kiska paisa aana hai", "lang": "hi-IN", "expected": { "intent": "order.list" } },
+  { "input": "kal kya due hai", "lang": "hi-IN", "expected": { "intent": "order.list" } },
+
+  { "input": "Sharma ji ki history", "lang": "hi-IN", "expected": { "intent": "order.history", "entities": { "customer_name": "Sharma ji" } } },
+  { "input": "Sharma ji ne kya bola tha", "lang": "hi-IN", "expected": { "intent": "order.replay", "entities": { "customer_name": "Sharma ji" } } },
+  { "input": "verify karo", "lang": "hi-IN", "expected": { "intent": "order.verify" } },
+
+  { "input": "brake pad nahi aaya", "lang": "hi-IN", "expected": { "intent": "dep.delay" } },
+  { "input": "Rahul ki bike ke liye brake pad chahiye", "lang": "hi-IN", "expected": { "intent": "dep.link" } },
+  { "input": "brake pad Friday tak aayega", "lang": "hi-IN", "expected": { "intent": "dep.update" } },
+
+  { "input": "kis order mein risk hai", "lang": "hi-IN", "expected": { "intent": "risk.query" } },
+  { "input": "kaun kaun se kaam ruke hain", "lang": "hi-IN", "expected": { "intent": "risk.query" } },
+  { "input": "subah ka briefing", "lang": "hi-IN", "expected": { "intent": "briefing" } },
+
+  { "input": "Kurte ka collar round, sleeve full, colour blue", "lang": "hi-IN", "expected": { "intent": "spec.create", "entities": { "collar": "round", "sleeve": "full", "colour": "blue" } } },
+  { "input": "colour maroon kar do", "lang": "hi-IN", "expected": { "intent": "spec.revise" } },
+  { "input": "spec bhejo", "lang": "hi-IN", "expected": { "intent": "spec.share" } },
+
+  { "input": "Gupta ji ka dispute dikhao", "lang": "hi-IN", "expected": { "intent": "dispute.show" } },
+  { "input": "resolution propose karo", "lang": "hi-IN", "expected": { "intent": "dispute.propose" } },
+  { "input": "dispute band karo", "lang": "hi-IN", "expected": { "intent": "dispute.close" } },
+
+  { "input": "Rahul ki bike ki history", "lang": "hi-IN", "expected": { "intent": "service.query", "entities": { "customer_name": "Rahul" } } },
+  { "input": "service record jodo chain badli 1800", "lang": "hi-IN", "expected": { "intent": "service.add" } },
+
+  { "input": "aaj ka hisaab", "lang": "hi-IN", "expected": { "intent": "hisaab" } },
+  { "input": "brake pad khatam", "lang": "hi-IN", "expected": { "intent": "stock.update" } },
+
+  { "input": "debug dikhao", "lang": "hi-IN", "expected": { "intent": "debug.show" } },
+
+  { "input": "Sharma ji ko", "lang": "hi-IN", "expected": { "intent": "send.target", "entities": { "customer_name": "Sharma ji" } } },
+  { "input": "sabko", "lang": "hi-IN", "expected": { "intent": "send.target", "entities": { "all": true } } },
+
+  { "input": "Sharma ji ko quote do 3 kurte 1200 ke", "lang": "hi-IN", "expected": { "intent": "quote.create" } },
+
+  { "input": "प्रॉमिस लेजर pe jao", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "promise-ledger" } },
+  { "input": "फ्यूचरसाइट kholiye", "lang": "hi-IN", "expected": { "intent": "nav.open", "module": "futuresight" } },
+  { "input": "चेनमाइंड खोलिए", "lang": "hi-IN", "expected": { "intent": "nav.open" } },
+
+  { "input": "2000", "lang": "hi-IN", "expected": { "_numbers": [2000] } },
+  { "input": "₹2000", "lang": "hi-IN", "expected": { "_numbers": [2000] } },
+  { "input": "2,000", "lang": "hi-IN", "expected": { "_numbers": [2000] } },
+  { "input": "2k", "lang": "hi-IN", "expected": { "_numbers": [2000] } },
+  { "input": "do hazaar", "lang": "hi-IN", "expected": { "_numbers": [2000] } },
+  { "input": "do hazaar paanch sau", "lang": "hi-IN", "expected": { "_numbers": [2500] } },
+  { "input": "dedh hazaar", "lang": "hi-IN", "expected": { "_numbers": [1500] } },
+  { "input": "dhai hazaar", "lang": "hi-IN", "expected": { "_numbers": [2500] } },
+  { "input": "ek lakh", "lang": "hi-IN", "expected": { "_numbers": [100000] } },
+  { "input": "sava do sau", "lang": "hi-IN", "expected": { "_numbers": [225] } },
+  { "input": "paune teen sau", "lang": "hi-IN", "expected": { "_numbers": [275] } },
+  { "input": "paanch sau", "lang": "hi-IN", "expected": { "_numbers": [500] } },
+  { "input": "दो हज़ार पाँच सौ", "lang": "hi-IN", "expected": { "_numbers": [2500] } },
+
+  { "input": "aaj delivery hai", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "kal pay karna hai", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "parso delivery hai", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "4 din baad", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "4 दिन के बाद", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "next Friday", "lang": "en-IN", "expected": { "_dates_present": true } },
+  { "input": "Friday tak", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "agle hafte", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "15 tareekh", "lang": "hi-IN", "expected": { "_dates_present": true } },
+  { "input": "mahine ke end tak", "lang": "hi-IN", "expected": { "_dates_present": true } }
+]

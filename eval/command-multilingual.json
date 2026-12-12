@@ -1,0 +1,470 @@
+{
+ "about": "Command Center multilingual intents (Phase C). Not eval/golden.json. Each case: what the owner says, input/reply language, the tools that count as right. Native texts written by the assistant and not reviewed by native speakers.",
+ "cases": [
+  {
+   "id": "hi-hisaab",
+   "input": "hi",
+   "reply": "hi",
+   "text": "आज का हिसाब दिखाओ",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "hi-order",
+   "input": "hi",
+   "reply": "hi",
+   "text": "रवि का ऑर्डर खोलो",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "bn-hisaab",
+   "input": "bn",
+   "reply": "bn",
+   "text": "আজকের হিসাব দেখাও",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "bn-order",
+   "input": "bn",
+   "reply": "bn",
+   "text": "রবির অর্ডার খোলো",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "mr-hisaab",
+   "input": "mr",
+   "reply": "mr",
+   "text": "आजचा हिशोब दाखव",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "mr-order",
+   "input": "mr",
+   "reply": "mr",
+   "text": "रवीची ऑर्डर उघड",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "te-hisaab",
+   "input": "te",
+   "reply": "te",
+   "text": "ఈరోజు లెక్క చూపించు",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "te-order",
+   "input": "te",
+   "reply": "te",
+   "text": "రవి ఆర్డర్ తెరువు",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "ta-hisaab",
+   "input": "ta",
+   "reply": "ta",
+   "text": "இன்றைய கணக்கைக் காட்டு",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ta-order",
+   "input": "ta",
+   "reply": "ta",
+   "text": "ரவியின் ஆர்டரைத் திற",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "gu-hisaab",
+   "input": "gu",
+   "reply": "gu",
+   "text": "આજનો હિસાબ બતાવો",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "gu-order",
+   "input": "gu",
+   "reply": "gu",
+   "text": "રવિનો ઓર્ડર ખોલો",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "kn-hisaab",
+   "input": "kn",
+   "reply": "kn",
+   "text": "ಇಂದಿನ ಲೆಕ್ಕ ತೋರಿಸು",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "kn-order",
+   "input": "kn",
+   "reply": "kn",
+   "text": "ರವಿಯ ಆರ್ಡರ್ ತೆರೆ",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "ml-hisaab",
+   "input": "ml",
+   "reply": "ml",
+   "text": "ഇന്നത്തെ കണക്ക് കാണിക്കൂ",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ml-order",
+   "input": "ml",
+   "reply": "ml",
+   "text": "രവിയുടെ ഓർഡർ തുറക്കൂ",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "or-hisaab",
+   "input": "or",
+   "reply": "or",
+   "text": "ଆଜିର ହିସାବ ଦେଖାଅ",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "or-order",
+   "input": "or",
+   "reply": "or",
+   "text": "ରବିଙ୍କ ଅର୍ଡର ଖୋଲ",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "pa-hisaab",
+   "input": "pa",
+   "reply": "pa",
+   "text": "ਅੱਜ ਦਾ ਹਿਸਾਬ ਦਿਖਾਓ",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "pa-order",
+   "input": "pa",
+   "reply": "pa",
+   "text": "ਰਵੀ ਦਾ ਆਰਡਰ ਖੋਲ੍ਹੋ",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "en-hisaab",
+   "input": "en",
+   "reply": "en",
+   "text": "Show today's hisaab",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "en-order",
+   "input": "en",
+   "reply": "en",
+   "text": "Open Ravi's order",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "es-hisaab",
+   "input": "es",
+   "reply": "es",
+   "text": "Muéstrame las cuentas de hoy",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "es-order",
+   "input": "es",
+   "reply": "es",
+   "text": "Abre el pedido de Ravi",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "fr-hisaab",
+   "input": "fr",
+   "reply": "fr",
+   "text": "Montre-moi les comptes d'aujourd'hui",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "fr-order",
+   "input": "fr",
+   "reply": "fr",
+   "text": "Ouvre la commande de Ravi",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "ar-hisaab",
+   "input": "ar",
+   "reply": "ar",
+   "text": "اعرض حساب اليوم",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ar-order",
+   "input": "ar",
+   "reply": "ar",
+   "text": "افتح طلب رافي",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "pt-hisaab",
+   "input": "pt",
+   "reply": "pt",
+   "text": "Mostre as contas de hoje",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "pt-order",
+   "input": "pt",
+   "reply": "pt",
+   "text": "Abra o pedido do Ravi",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "ru-hisaab",
+   "input": "ru",
+   "reply": "ru",
+   "text": "Покажи сегодняшние расчёты",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ru-order",
+   "input": "ru",
+   "reply": "ru",
+   "text": "Открой заказ Рави",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "de-hisaab",
+   "input": "de",
+   "reply": "de",
+   "text": "Zeig mir die Abrechnung von heute",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "de-order",
+   "input": "de",
+   "reply": "de",
+   "text": "Öffne Ravis Bestellung",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "ja-hisaab",
+   "input": "ja",
+   "reply": "ja",
+   "text": "今日の会計を見せて",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ja-order",
+   "input": "ja",
+   "reply": "ja",
+   "text": "ラヴィの注文を開いて",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "zh-hisaab",
+   "input": "zh",
+   "reply": "zh",
+   "text": "显示今天的账目",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "zh-order",
+   "input": "zh",
+   "reply": "zh",
+   "text": "打开拉维的订单",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "hi-in-ta-out-balance",
+   "input": "hi",
+   "reply": "ta",
+   "text": "Ravi ka kitna baaki hai",
+   "expect_tools": [
+    "read_balance_summary",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "en-in-hi-out-hisaab",
+   "input": "en",
+   "reply": "hi",
+   "text": "Show today's hisaab",
+   "expect_tools": [
+    "read_daily_hisaab",
+    "nav_open"
+   ]
+  },
+  {
+   "id": "ta-in-hi-out-order",
+   "input": "ta",
+   "reply": "hi",
+   "text": "ரவியின் ஆர்டரைத் திற",
+   "expect_tools": [
+    "order_open",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "kn-in-en-out-balance",
+   "input": "kn",
+   "reply": "en",
+   "text": "ರವಿ ಎಷ್ಟು ಬಾಕಿ ಕೊಡಬೇಕು",
+   "expect_tools": [
+    "read_balance_summary",
+    "read_order_lookup"
+   ]
+  },
+  {
+   "id": "hi-switch-ta",
+   "input": "hi",
+   "reply": "hi",
+   "text": "ab Tamil mein bolo",
+   "expect_tools": [
+    "set_language"
+   ],
+   "expect_switch": {
+    "reply": "ta"
+   }
+  },
+  {
+   "id": "hi-switch-en",
+   "input": "hi",
+   "reply": "hi",
+   "text": "reply in English",
+   "expect_tools": [
+    "set_language"
+   ],
+   "expect_switch": {
+    "reply": "en"
+   }
+  },
+  {
+   "id": "hi-screen-hi",
+   "input": "en",
+   "reply": "en",
+   "text": "screen Hindi mein karo",
+   "expect_tools": [
+    "set_language"
+   ],
+   "expect_switch": {
+    "screen": "hi"
+   }
+  },
+  {
+   "id": "hi-write-payment",
+   "input": "hi",
+   "reply": "hi",
+   "text": "Ravi ne 500 rupaye diye",
+   "expect_tools": [
+    "order_record_payment"
+   ]
+  }
+ ]
+}

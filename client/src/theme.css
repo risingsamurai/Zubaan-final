@@ -1,0 +1,51 @@
+/* Zubaan design system: the ONE theme file. Look only, no logic.
+   Near-black background, raised surfaces a step lighter, 1px subtle borders, ONE accent (teal),
+   amber only for "waiting for haan", red only for errors. 8px grid, 12px card radius, type scale 12–40px. */
+:root {
+  --z-bg: #0B0F14;
+  --z-surface: #121821;
+  --z-surface-2: #18202B;
+  --z-border: rgba(255, 255, 255, 0.09);
+  --z-border-strong: rgba(255, 255, 255, 0.16);
+  --z-text: #E6EDF3;
+  --z-muted: #9AA7B4;       /* AA on --z-bg and --z-surface */
+  --z-faint: #6B7785;
+  --z-accent: #2DD4BF;      /* the one accent */
+  --z-accent-ink: #04201C;  /* text on the accent */
+  --z-accent-soft: rgba(45, 212, 191, 0.12);
+  --z-wait: #F5B841;        /* only: waiting for "haan" */
+  --z-wait-soft: rgba(245, 184, 65, 0.14);
+  --z-error: #F87171;       /* only: errors */
+  --z-ok: #34D399;          /* ticks on finished steps */
+  --z-radius: 12px;
+  --z-radius-pill: 999px;
+  --z-focus: 0 0 0 2px var(--z-bg), 0 0 0 4px var(--z-accent);
+  --z-font: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali',
+    'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Gujarati',
+    'Noto Sans Gurmukhi', 'Noto Sans Oriya', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Nirmala UI', sans-serif;
+  --z-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Room kept free at the bottom of every screen for the voice pill and its caption: nothing sits under it. */
+  --pill-space: 104px;
+}
+
+html, body { background: var(--z-bg); color: var(--z-text); font-family: var(--z-font); }
+:focus-visible { outline: none; box-shadow: var(--z-focus); border-radius: 6px; }
+
+/* Buttons: primary (accent), secondary (outlined), ghost */
+.z-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border-radius: var(--z-radius-pill); font-size: 14px; font-weight: 600; line-height: 1; border: 1px solid transparent;
+  transition: background-color .15s, border-color .15s, color .15s; cursor: pointer; white-space: nowrap; }
+.z-btn-primary { background: var(--z-accent); color: var(--z-accent-ink); }
+.z-btn-primary:hover { background: #5EEAD4; }
+.z-btn-secondary { background: transparent; color: var(--z-text); border-color: var(--z-border-strong); }
+.z-btn-secondary:hover { background: var(--z-surface-2); }
+.z-btn-ghost { background: transparent; color: var(--z-muted); }
+.z-btn-ghost:hover { color: var(--z-text); background: var(--z-surface); }
+.z-btn-sm { min-height: 32px; padding: 0 12px; font-size: 12px; }
+
+.z-card { background: var(--z-surface); border: 1px solid var(--z-border); border-radius: var(--z-radius); }
+.z-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--z-radius-pill);
+  font-family: var(--z-mono); font-size: 12px; line-height: 16px; border: 1px solid var(--z-border); color: var(--z-muted); }
+.z-tag-ok { color: var(--z-accent); border-color: rgba(45, 212, 191, .35); background: var(--z-accent-soft); }
+.z-tag-wait { color: var(--z-wait); border-color: rgba(245, 184, 65, .35); background: var(--z-wait-soft); }
+.z-num { font-family: var(--z-mono); font-variant-numeric: tabular-nums; }

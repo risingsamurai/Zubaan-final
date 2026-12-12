@@ -1,0 +1,145 @@
+{
+  "about": "Baat Pakki golden haggles. Spans are what an extractor returns (speaker + verbatim text). Expected terms are what CODE must decide. Reference date 2026-12-10 (Asia/Kolkata). 'question' = the first clarifying question key when the deal is not ready.",
+  "reference": "2026-12-10T06:00:00Z",
+  "customers": [{ "id": 1, "name": "Ravi Kumar" }, { "id": 2, "name": "Ravi Sharma" }, { "id": 3, "name": "Meena Joshi" }, { "id": 4, "name": "Imran Khan" }],
+  "cases": [
+    { "id": "tailor-each-advance-date", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "mera naam Suresh hai, do shirt silwani hain" },
+      { "speaker": "owner", "text": "ek shirt ka 900 lagega" },
+      { "speaker": "customer", "text": "bahut zyada hai, 700 kar do" },
+      { "speaker": "owner", "text": "800 final" },
+      { "speaker": "customer", "text": "theek hai, 500 advance deta hoon" },
+      { "speaker": "owner", "text": "15 tareekh ko le jana" }],
+      "expect": { "price": 800, "unit": "each", "quantity": 2, "item": "shirt", "total": 1600, "advance": 500, "balance": 1100, "date": "2026-12-15", "customer": "Suresh", "customer_id": null } },
+    { "id": "tailor-total-known-customer", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "mera naam Meena Joshi, ek blouse aur lehenga" },
+      { "speaker": "owner", "text": "lehenga 3500 lagega" },
+      { "speaker": "customer", "text": "3000 mein kar do" },
+      { "speaker": "owner", "text": "chalo 3200" },
+      { "speaker": "customer", "text": "pakka" }],
+      "expect": { "price": 3200, "unit": "total", "quantity": 1, "item": "lehenga", "total": 3200, "advance": 0, "balance": 3200, "date": null, "customer": "Meena Joshi", "customer_id": 3 } },
+    { "id": "mechanic-service-kal", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Imran likho, bike ki service karni hai" },
+      { "speaker": "owner", "text": "service ka 1200" },
+      { "speaker": "customer", "text": "1000 chalega?" },
+      { "speaker": "owner", "text": "1100 se kam nahi" },
+      { "speaker": "customer", "text": "ok theek hai" },
+      { "speaker": "owner", "text": "kal shaam tak ho jayegi" }],
+      "expect": { "price": 1100, "unit": "total", "quantity": 1, "item": "service", "total": 1100, "advance": 0, "balance": 1100, "date": "2026-12-11", "customer": "Imran Khan", "customer_id": 4 } },
+    { "id": "carpenter-chairs-each", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "mera naam Gopal, chaar kursi banani hain" },
+      { "speaker": "owner", "text": "har kursi 2500 ki" },
+      { "speaker": "customer", "text": "2000 karo" },
+      { "speaker": "owner", "text": "2200" },
+      { "speaker": "customer", "text": "done, 3000 advance" },
+      { "speaker": "owner", "text": "agle somvaar tak" }],
+      "expect": { "price": 2200, "unit": "each", "quantity": 4, "item": "chair", "total": 8800, "advance": 3000, "balance": 5800, "date": "2026-12-14", "customer": "Gopal", "customer_id": null } },
+    { "id": "printer-cards-total", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "500 visiting card chahiye, naam Anil likh lo" },
+      { "speaker": "owner", "text": "sab milake 900" },
+      { "speaker": "customer", "text": "800 mein de do" },
+      { "speaker": "owner", "text": "theek hai 800" }],
+      "expect": { "price": 800, "unit": "total", "quantity": 500, "item": "visiting card", "total": 800, "advance": 0, "balance": 800, "date": null, "customer": "Anil", "customer_id": null } },
+    { "id": "english-each", "lang": "en", "spans": [
+      { "speaker": "customer", "text": "my name is Priya, I need 3 kurti" },
+      { "speaker": "owner", "text": "700 each" },
+      { "speaker": "customer", "text": "600?" },
+      { "speaker": "owner", "text": "650 each, final" },
+      { "speaker": "customer", "text": "okay deal, 1000 advance" },
+      { "speaker": "owner", "text": "ready on 20 december" }],
+      "expect": { "price": 650, "unit": "each", "quantity": 3, "item": "kurti", "total": 1950, "advance": 1000, "balance": 950, "date": "2026-12-20", "customer": "Priya", "customer_id": null } },
+    { "id": "kannada-total", "lang": "kn", "spans": [
+      { "speaker": "customer", "text": "ನನ್ನ ಹೆಸರು Lakshmi, ಒಂದು blouse" },
+      { "speaker": "owner", "text": "800 ಆಗುತ್ತೆ" },
+      { "speaker": "customer", "text": "700 ಮಾಡಿ" },
+      { "speaker": "owner", "text": "750" },
+      { "speaker": "customer", "text": "ಸರಿ" }],
+      "expect": { "price": 750, "unit": "total", "quantity": 1, "item": "blouse", "total": 750, "advance": 0, "balance": 750, "date": null, "customer": "Lakshmi", "customer_id": null } },
+    { "id": "marathi-advance", "lang": "mr", "spans": [
+      { "speaker": "customer", "text": "माझं नाव Sunil, एक shirt" },
+      { "speaker": "owner", "text": "1000 होतील" },
+      { "speaker": "customer", "text": "900" },
+      { "speaker": "owner", "text": "ठीक आहे" },
+      { "speaker": "customer", "text": "आगाऊ 400" }],
+      "expect": { "price": 900, "unit": "total", "quantity": 1, "item": "shirt", "total": 900, "advance": 400, "balance": 500, "date": null, "customer": "Sunil", "customer_id": null } },
+    { "id": "hindi-devanagari", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "मेरा नाम Rakesh, एक कुर्ता" },
+      { "speaker": "owner", "text": "1500" },
+      { "speaker": "customer", "text": "1200" },
+      { "speaker": "owner", "text": "1300" },
+      { "speaker": "customer", "text": "ठीक है" }],
+      "expect": { "price": 1300, "unit": "total", "quantity": 1, "item": "kurta", "total": 1300, "advance": 0, "balance": 1300, "date": null, "customer": "Rakesh", "customer_id": null } },
+    { "id": "word-numbers", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Deepak hai, ek suit" },
+      { "speaker": "owner", "text": "do hazaar paanch sau" },
+      { "speaker": "customer", "text": "do hazaar kar lo" },
+      { "speaker": "owner", "text": "chalo theek hai" },
+      { "speaker": "customer", "text": "paanch sau advance" }],
+      "expect": { "price": 2000, "unit": "total", "quantity": 1, "item": "suit", "total": 2000, "advance": 500, "balance": 1500, "date": null, "customer": "Deepak", "customer_id": null } },
+    { "id": "reopened-after-accept", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Kavita hai, ek dress" },
+      { "speaker": "owner", "text": "1200" },
+      { "speaker": "customer", "text": "theek hai" },
+      { "speaker": "customer", "text": "nahi 1000 karo" }],
+      "expect": { "question": "qPriceChoice" } },
+    { "id": "no-acceptance", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "ek pant" },
+      { "speaker": "owner", "text": "900" },
+      { "speaker": "customer", "text": "700 mein de do" }],
+      "expect": { "question": "qPriceChoice" } },
+    { "id": "single-offer-no-yes", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "ek coat silwana hai" },
+      { "speaker": "owner", "text": "4000 lagega" }],
+      "expect": { "question": "qPriceConfirm" } },
+    { "id": "unit-unclear", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Farhan, teen shirt" },
+      { "speaker": "owner", "text": "2400" },
+      { "speaker": "customer", "text": "theek hai" }],
+      "expect": { "question": "qUnit" } },
+    { "id": "two-ravis", "lang": "hi", "spans": [
+      { "speaker": "owner", "text": "Ravi bhai, ek blouse 600 ka" },
+      { "speaker": "customer", "text": "ok" }],
+      "expect": { "question": "qCustomerPick" } },
+    { "id": "no-name", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "ek kurta" },
+      { "speaker": "owner", "text": "800" },
+      { "speaker": "customer", "text": "pakka" }],
+      "expect": { "question": "qCustomer" } },
+    { "id": "advance-no-amount", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Rohit, ek jacket" },
+      { "speaker": "owner", "text": "2500" },
+      { "speaker": "customer", "text": "theek hai, advance baad mein" }],
+      "expect": { "question": "qAdvance" } },
+    { "id": "advance-over-total", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Rohit, ek pant" },
+      { "speaker": "owner", "text": "500" },
+      { "speaker": "customer", "text": "ok, 800 advance" }],
+      "expect": { "question": "qAdvanceTooHigh" } },
+    { "id": "self-agree-not-counted", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Ajay, ek shirt" },
+      { "speaker": "owner", "text": "900 theek hai?" },
+      { "speaker": "owner", "text": "theek hai" }],
+      "expect": { "question": "qPriceConfirm" } },
+    { "id": "browser-transcript-unknown", "lang": "hi", "spans": [
+      { "speaker": "unknown", "text": "naam Vikas likho do pant" },
+      { "speaker": "unknown", "text": "1200 sab milake" },
+      { "speaker": "unknown", "text": "thik hai" }],
+      "expect": { "price": 1200, "unit": "total", "quantity": 2, "item": "pant", "total": 1200, "advance": 0, "balance": 1200, "date": null, "customer": "Vikas", "customer_id": null } },
+    { "id": "counter-with-same-amount", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Pooja, ek saree fall" },
+      { "speaker": "owner", "text": "150" },
+      { "speaker": "customer", "text": "theek hai 150" }],
+      "expect": { "price": 150, "unit": "total", "quantity": 1, "item": "saree fall", "total": 150, "advance": 0, "balance": 150, "date": null, "customer": "Pooja", "customer_id": null } },
+    { "id": "per-piece-banner", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Sanjay, 5 banner" },
+      { "speaker": "owner", "text": "per piece 400" },
+      { "speaker": "customer", "text": "350 per piece" },
+      { "speaker": "owner", "text": "chalo" },
+      { "speaker": "customer", "text": "1000 advance, parso tak" }],
+      "expect": { "price": 350, "unit": "each", "quantity": 5, "item": "banner", "total": 1750, "advance": 1000, "balance": 750, "date": "2026-12-12", "customer": "Sanjay", "customer_id": null } },
+    { "id": "no-price", "lang": "hi", "spans": [
+      { "speaker": "customer", "text": "naam Tarun, ek table banana hai" },
+      { "speaker": "owner", "text": "theek hai" }],
+      "expect": { "question": "qPrice" } }
+  ]
+}

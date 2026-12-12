@@ -1,0 +1,32 @@
+# VCS / IDE
+.git
+.gitignore
+.vscode
+.idea
+
+# Dependencies & build output (rebuilt inside the image)
+node_modules
+**/node_modules
+**/dist
+*.tsbuildinfo
+
+# Local data, databases, recordings, backups — never bake into the image
+data
+server/data
+**/*.db
+**/*.db-*
+**/*.db.backup*
+**/audio/*
+!**/audio/.gitkeep
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Repo tooling not needed at runtime
+cloudflared.exe
+coverage.log
+*.log
+scripts/tmp
+fixtures
