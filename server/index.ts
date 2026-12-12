@@ -16,6 +16,7 @@ import { voiceNotesRouter } from './routes/voiceNotes.js';
 import { billsRouter } from './routes/bills.js';
 import { workersRouter } from './routes/workers.js';
 import { recordsRouter } from './routes/records.js';
+import { designRouter } from './routes/designLocks.js';
 import { panchRouter } from './routes/panch.js';
 import { commandRouter } from './routes/command.js';
 import { voiceRouter } from './routes/voice.js';
@@ -67,6 +68,7 @@ app.use('/api', shopRouter);
 app.use('/api', callsRouter);
 app.use('/api', gallaRouter);
 app.use('/api', dealRouter);
+app.use('/api', designRouter); // Design Lock, Picture Bill, Blindfold note (design writes only propose)
 app.use('/api', recordsRouter); // Records: read-only view of the whole shop
 app.use('/api', workersRouter); // Worker Wages: piece-rate work, wages by code, worker links
 app.use('/api', billsRouter); // Bill Check: read a supplier bill, check it by code

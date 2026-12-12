@@ -982,6 +982,85 @@ export const SCREEN_ACTIONS: VoiceAction[] = [
   { id: 'shop-public.send', labels: { en: "Send", hi: "भेजो" }, aliases: ["bhejo"], category: 'screen', screen: 'shop-public', consequential: false, dataVoiceId: 'shop-pub-send' },
 ];
 
+// ═══ New features: Smart Cut, Design Lock, Picture Bill, access modes (Blindfold, Deaf, Sign Speak, Head Control, No-Text) ═══
+import { MEASURE_KEYS, MEASURE_NAMES, CLOTH_WIDTHS } from './smartCut.js';
+type NewAct = { id: string; en: string; hi: string; aliases: string[]; screen: string; dv: string; consequential?: boolean };
+const NEW_ACTS: NewAct[] = [
+  // Smart Cut
+  { id: 'smart-cut.garment-blouse', en: 'Blouse', hi: 'ब्लाउज़', aliases: ['blouse'], screen: 'smart-cut', dv: 'cut-garment-blouse' },
+  { id: 'smart-cut.garment-kurta', en: 'Kurta', hi: 'कुर्ता', aliases: ['kurta'], screen: 'smart-cut', dv: 'cut-garment-kurta' },
+  ...MEASURE_KEYS.map((k) => ({ id: `smart-cut.measure-${k}`, en: MEASURE_NAMES[k].en, hi: MEASURE_NAMES[k].hi, aliases: [MEASURE_NAMES[k].en.toLowerCase()], screen: 'smart-cut', dv: `cut-m-${k}` })),
+  ...CLOTH_WIDTHS.map((w) => ({ id: `smart-cut.width-${w}`, en: `${w}-inch cloth`, hi: `${w} इंच कपड़ा`, aliases: [`${w} inch`, `${w} inch kapda`], screen: 'smart-cut', dv: `cut-width-${w}` })),
+  { id: 'smart-cut.rate', en: 'Cloth rate per metre', hi: 'कपड़े का रेट', aliases: ['rate', 'kapde ka rate'], screen: 'smart-cut', dv: 'cut-rate' },
+  { id: 'smart-cut.words', en: 'Say or type the measurements', hi: 'नाप बोलिए या लिखिए', aliases: ['naap likho'], screen: 'smart-cut', dv: 'cut-words' },
+  { id: 'smart-cut.apply', en: 'Use these measurements', hi: 'यह नाप लगाओ', aliases: ['naap lagao', 'use measurements'], screen: 'smart-cut', dv: 'cut-apply' },
+  { id: 'smart-cut.view-pattern', en: 'Pattern pieces', hi: 'पैटर्न', aliases: ['pattern dikhao', 'show pattern'], screen: 'smart-cut', dv: 'cut-view-pattern' },
+  { id: 'smart-cut.view-layout', en: 'Cloth layout', hi: 'कपड़े पर लेआउट', aliases: ['layout dikhao', 'show layout'], screen: 'smart-cut', dv: 'cut-view-layout' },
+  { id: 'smart-cut.view-print', en: 'Print pages', hi: 'प्रिंट पेज', aliases: ['print pages', 'pages dikhao'], screen: 'smart-cut', dv: 'cut-view-print' },
+  { id: 'smart-cut.print', en: 'Print full size', hi: 'पूरे नाप का प्रिंट', aliases: ['print karo', 'print full size', 'pattern print karo'], screen: 'smart-cut', dv: 'cut-print' },
+  { id: 'smart-cut.listen', en: 'Say the cloth to buy', hi: 'कितना कपड़ा, सुनाओ', aliases: ['sunao', 'read it out'], screen: 'smart-cut', dv: 'cut-listen' },
+  // Design Lock
+  { id: 'design-lock.words', en: 'Describe the design', hi: 'डिज़ाइन बताइए', aliases: ['design likho'], screen: 'design-lock', dv: 'dl-words' },
+  { id: 'design-lock.draw', en: 'Draw the design', hi: 'डिज़ाइन बनाओ', aliases: ['sketch banao', 'draw design', 'design banao'], screen: 'design-lock', dv: 'dl-draw' },
+  { id: 'design-lock.customer', en: 'Customer for the design', hi: 'ग्राहक का नाम', aliases: ['grahak ka naam'], screen: 'design-lock', dv: 'dl-customer' },
+  { id: 'design-lock.fresh', en: 'Start a new design', hi: 'नया डिज़ाइन', aliases: ['naya design', 'new design'], screen: 'design-lock', dv: 'dl-fresh' },
+  ...['garment', 'neckFront', 'neckBack', 'sleeve', 'sleeveStyle', 'length', 'opening'].map((k) => ({ id: `design-lock.field-${k}`, en: `Design: ${k}`, hi: `डिज़ाइन: ${k}`, aliases: [k.toLowerCase()], screen: 'design-lock', dv: `dl-field-${k}` })),
+  ...['dori', 'piping', 'lining', 'princess', 'slit'].map((k) => ({ id: `design-lock.flag-${k}`, en: `Design: ${k}`, hi: `डिज़ाइन: ${k}`, aliases: [k], screen: 'design-lock', dv: `dl-flag-${k}` })),
+  { id: 'design-lock.send', en: 'Send the design to the customer', hi: 'डिज़ाइन ग्राहक को भेजो', aliases: ['design bhejo', 'send design'], screen: 'design-lock', dv: 'dl-send', consequential: true },
+  { id: 'design-lock.listen', en: 'Read the design aloud', hi: 'डिज़ाइन सुनाओ', aliases: ['design sunao'], screen: 'design-lock', dv: 'dl-listen' },
+  { id: 'design-lock.open', en: 'Open a sent design', hi: 'भेजा डिज़ाइन खोलो', aliases: ['bheja design kholo'], screen: 'design-lock', dv: 'dl-open' },
+  { id: 'design-lock.copy', en: 'Copy the design link', hi: 'डिज़ाइन लिंक कॉपी', aliases: ['link copy karo'], screen: 'design-lock', dv: 'dl-copy' },
+  { id: 'design-lock.whatsapp', en: 'Open WhatsApp with the design link', hi: 'व्हाट्सऐप पर लिंक', aliases: ['whatsapp kholo'], screen: 'design-lock', dv: 'dl-wa' },
+  { id: 'design-lock.close', en: 'Close the design', hi: 'बंद करो', aliases: ['band karo'], screen: 'design-lock', dv: 'dl-close' },
+  // the customer's design page (their own phone)
+  { id: 'design-link.approve', en: 'Approve the design', hi: 'डिज़ाइन पक्का', aliases: ['approve', 'pakka'], screen: 'design-link', dv: 'dlink-approve' },
+  { id: 'design-link.change', en: 'Ask for a change', hi: 'बदलाव चाहिए', aliases: ['change', 'badlav'], screen: 'design-link', dv: 'dlink-change' },
+  { id: 'design-link.note', en: 'What to change', hi: 'क्या बदलना है', aliases: ['note'], screen: 'design-link', dv: 'dlink-note' },
+  { id: 'design-link.send', en: 'Send the change', hi: 'बदलाव भेजो', aliases: ['send'], screen: 'design-link', dv: 'dlink-send' },
+  ...['en', 'hi', 'kn', 'mr'].map((l) => ({ id: `design-link.lang-${l}`, en: `Language ${l}`, hi: `भाषा ${l}`, aliases: [l], screen: 'design-link', dv: `dlink-lang-${l}` })),
+  { id: 'design-link.listen', en: 'Read the design aloud', hi: 'डिज़ाइन सुनाओ', aliases: ['sunao'], screen: 'design-link', dv: 'dlink-listen' },
+  // Picture Bill
+  { id: 'picture-bill.pick', en: 'Pick the order', hi: 'ऑर्डर चुनो', aliases: ['order chuno'], screen: 'picture-bill', dv: 'pb-pick' },
+  { id: 'picture-bill.listen', en: 'Play the bill aloud', hi: 'बिल सुनाओ', aliases: ['bill sunao', 'listen', 'play bill'], screen: 'picture-bill', dv: 'pb-listen' },
+  { id: 'picture-bill.stop', en: 'Stop', hi: 'रुको', aliases: ['ruko'], screen: 'picture-bill', dv: 'pb-stop' },
+  ...['en', 'hi', 'kn', 'mr'].map((l) => ({ id: `picture-bill.lang-${l}`, en: `Bill language ${l}`, hi: `बिल की भाषा ${l}`, aliases: [`bill ${l}`], screen: 'picture-bill', dv: `pb-lang-${l}` })),
+  { id: 'guest.picture-listen', en: 'Play the bill aloud', hi: 'बिल सुनाओ', aliases: ['bill sunao'], screen: 'guest', dv: 'guest-pb-listen' },
+  // Access hub
+  ...['blindfold', 'deaf', 'signspeak', 'headcontrol', 'notext'].map((m) => ({ id: `access.mode-${m}`, en: `Turn ${m} on or off`, hi: `${m} चालू या बंद`, aliases: [`${m} mode`], screen: 'access', dv: `ax-mode-${m}` })),
+  ...['blindfold', 'deaf-mode', 'sign-speak'].map((m) => ({ id: `access.open-${m}`, en: `Open ${m}`, hi: `${m} खोलो`, aliases: [`${m} kholo`], screen: 'access', dv: `ax-open-${m}` })),
+  { id: 'access.try-head', en: 'Try Head Control', hi: 'हेड कंट्रोल आज़माओ', aliases: ['try head control'], screen: 'access', dv: 'ax-try-head' },
+  // Blindfold
+  { id: 'blindfold.camera', en: 'Start the camera', hi: 'कैमरा चालू', aliases: ['camera chalu karo', 'start camera'], screen: 'blindfold', dv: 'bf-camera' },
+  { id: 'blindfold.scan', en: 'Which note is this', hi: 'कौनसा नोट है', aliases: ['note batao', 'scan note', 'kaunsa note hai'], screen: 'blindfold', dv: 'bf-scan' },
+  { id: 'blindfold.auto', en: 'Read notes by itself', hi: 'अपने आप पढ़ो', aliases: ['auto scan'], screen: 'blindfold', dv: 'bf-auto' },
+  { id: 'blindfold.add', en: 'Add to the money received', hi: 'मिले पैसे में जोड़ो', aliases: ['jodo', 'add note'], screen: 'blindfold', dv: 'bf-add' },
+  { id: 'blindfold.clear', en: 'Start the count again', hi: 'गिनती फिर से', aliases: ['ginti saaf karo', 'clear count'], screen: 'blindfold', dv: 'bf-clear' },
+  { id: 'blindfold.change-price', en: 'Bill amount', hi: 'बिल कितना', aliases: ['bill amount'], screen: 'blindfold', dv: 'bf-price' },
+  { id: 'blindfold.change-paid', en: 'Customer gave', hi: 'ग्राहक ने दिया', aliases: ['customer gave'], screen: 'blindfold', dv: 'bf-paid' },
+  { id: 'blindfold.change-show', en: 'Work out the change', hi: 'वापस कितना', aliases: ['change batao', 'wapas kitna'], screen: 'blindfold', dv: 'bf-change' },
+  { id: 'blindfold.repeat', en: 'Say it again', hi: 'फिर से बोलो', aliases: ['phir se bolo', 'repeat'], screen: 'blindfold', dv: 'bf-repeat' },
+  { id: 'blindfold.mode', en: 'Blindfold Mode on or off', hi: 'ब्लाइंडफ़ोल्ड चालू या बंद', aliases: ['blindfold mode'], screen: 'blindfold', dv: 'bf-mode' },
+  // Deaf Mode
+  { id: 'deaf.listen', en: 'Show the customer\'s words', hi: 'ग्राहक की बात दिखाओ', aliases: ['captions chalu', 'start captions', 'suno'], screen: 'deaf-mode', dv: 'dm-listen' },
+  { id: 'deaf.lang', en: 'Customer\'s language', hi: 'ग्राहक की भाषा', aliases: ['grahak ki bhasha'], screen: 'deaf-mode', dv: 'dm-lang' },
+  { id: 'deaf.type', en: 'Type your reply', hi: 'जवाब लिखिए', aliases: ['jawab likho'], screen: 'deaf-mode', dv: 'dm-type' },
+  { id: 'deaf.speak', en: 'Say it aloud', hi: 'बोलकर सुनाओ', aliases: ['bolo', 'speak it'], screen: 'deaf-mode', dv: 'dm-speak' },
+  { id: 'deaf.quick', en: 'Quick reply', hi: 'तुरंत जवाब', aliases: ['quick reply'], screen: 'deaf-mode', dv: 'dm-quick' },
+  { id: 'deaf.clear', en: 'Clear the captions', hi: 'कैप्शन साफ़', aliases: ['saaf karo'], screen: 'deaf-mode', dv: 'dm-clear' },
+  { id: 'deaf.size', en: 'Caption size', hi: 'अक्षर का आकार', aliases: ['bade akshar'], screen: 'deaf-mode', dv: 'dm-size' },
+  { id: 'deaf.flash', en: 'Flash and vibrate alerts', hi: 'चमक और कंपन', aliases: ['flash'], screen: 'deaf-mode', dv: 'dm-flash' },
+  { id: 'deaf.mode', en: 'Deaf Mode on or off', hi: 'डेफ़ मोड चालू या बंद', aliases: ['deaf mode'], screen: 'deaf-mode', dv: 'dm-mode' },
+  // Sign Speak
+  { id: 'sign-speak.camera', en: 'Start the hand camera', hi: 'हाथ का कैमरा चालू', aliases: ['camera chalu karo'], screen: 'sign-speak', dv: 'ss-camera' },
+  { id: 'sign-speak.lang', en: 'Speak in language', hi: 'किस भाषा में बोलें', aliases: ['bhasha'], screen: 'sign-speak', dv: 'ss-lang' },
+  { id: 'sign-speak.speak', en: 'Say the amount', hi: 'रकम बोलो', aliases: ['rakam bolo', 'say amount'], screen: 'sign-speak', dv: 'ss-speak' },
+  { id: 'sign-speak.clear', en: 'Clear the number', hi: 'नंबर साफ़', aliases: ['saaf karo'], screen: 'sign-speak', dv: 'ss-clear' },
+  { id: 'sign-speak.phrase', en: 'Say a phrase', hi: 'वाक्य बोलो', aliases: ['phrase'], screen: 'sign-speak', dv: 'ss-phrase' },
+  { id: 'sign-speak.word', en: 'Say yes or no', hi: 'हाँ या नहीं बोलो', aliases: ['haan bolo'], screen: 'sign-speak', dv: 'ss-word' },
+  { id: 'sign-speak.mode', en: 'Sign Speak on or off', hi: 'साइन स्पीक चालू या बंद', aliases: ['sign speak'], screen: 'sign-speak', dv: 'ss-mode' },
+];
+for (const a of NEW_ACTS) SCREEN_ACTIONS.push({ id: a.id, labels: { en: a.en, hi: a.hi }, aliases: a.aliases, category: 'screen', screen: a.screen, consequential: !!a.consequential, dataVoiceId: a.dv });
+
 // ═══ Home: the "All features" grid — one Open button per FEATURES_CHECK row that has a screen ═══
 import { HOME_FEATURES } from './homeFeatures.js';
 for (const f of HOME_FEATURES) {

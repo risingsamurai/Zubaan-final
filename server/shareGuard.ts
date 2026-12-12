@@ -33,6 +33,9 @@ const ALLOW: Array<[RegExp, string[]]> = [
   [new RegExp(`^/api/guest/${TOKEN}/summary$`), ['GET']],
   [new RegExp(`^/api/guest/${TOKEN}/(lang|classify|respond|decision)$`), ['POST']],
   [new RegExp(`^/api/worker-link/${TOKEN}$`), ['GET', 'POST']],
+  [new RegExp(`^/d/${TOKEN}/?$`), ['GET', 'HEAD']],
+  [new RegExp(`^/api/design-link/${TOKEN}$`), ['GET']],
+  [new RegExp(`^/api/design-link/${TOKEN}/decision$`), ['POST']],
   [/^\/assets\/[\w.-]+\.(js|css|woff2?|ttf|png|svg|jpg|jpeg|webp)$/, ['GET', 'HEAD']],
   [/^\/(favicon\.ico|favicon\.svg|robots\.txt)$/, ['GET', 'HEAD']],
 ];

@@ -18,6 +18,9 @@ import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierM
 import { recordsSummary } from '../records.js';
 import { recordsAnswer } from '@zubaan/shared';
 import { getUpdates } from '../updates.js';
+import { DesignError, drawDesign, proposeDesignSend } from '../designLocks.js';
+import { pictureBillFor } from '../pictureBill.js';
+import { smartCutPlan, smartCutLine, parseCutWords, changeFor, changeLine, parseChangeWords, accessSaid, billLang, type CutGarment } from '@zubaan/shared';
 import { updatesLang } from '@zubaan/shared';
 import { WorkerError, owedLine, workerLink, proposeWorkerAdd, proposeRate, proposeWork, proposeAdvance, proposeSettle, proposeCorrect } from '../workers.js';
 import { affectedByDelay, findOpenPart, riskDetails, dayLabel } from '../chain.js';
@@ -123,6 +126,79 @@ export function executePlan(
       report.results.push({ step, success: !!row && !!base, action_type: 'ui', executed_immediately: true,
         result_data: { client_action: 'qr_show', link: row && base ? `${base}/c/${row.token}` : null, token: row?.token || null, commitment_id: row?.id || null, customer_name: row?.customer_name || null, status: row?.status || null, problem: !row ? 'no_link' : !base ? 'no_public_url' : null },
         spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    // ── Smart Cut: measurements → pattern → cloth to buy, all by code; read-only. The owner's own words fill any gap. ──
+    if (tool === 'smart_cut') {
+      const said = parseCutWords(rawUtterance || '');
+      const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() && Number.isFinite(Number(v)) ? Number(v) : undefined);
+      const m: Record<string, number | undefined> = { bust: num(args.bust), waist: num(args.waist), hip: num(args.hip), shoulder: num(args.shoulder), length: num(args.length), armhole: num(args.armhole), sleeveLength: num(args.sleeve_length), sleeveRound: num(args.sleeve_round), frontNeck: num(args.front_neck), backNeck: num(args.back_neck) };
+      const measures = Object.fromEntries(Object.entries({ ...said.measures, ...Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined)) }));
+      const input = { garment: (args.garment === 'kurta' || args.garment === 'blouse' ? args.garment : said.garment || 'blouse') as CutGarment, measures, clothWidth: num(args.cloth_width) ?? said.clothWidth ?? 44, ratePerMetre: num(args.rate_per_metre) ?? said.ratePerMetre ?? null, usualMetres: num(args.usual_metres) ?? said.usualMetres ?? null };
+      const plan = smartCutPlan(input);
+      const line = smartCutLine(plan, ownerLang);
+      report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'smart_cut_open', input, buy_cm: plan.layout.buyCm, cost: plan.costRupees, assumed: plan.assumed }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    // ── Design Lock: the sketch on screen (a draft, never saved); "send it" only proposes ──
+    if (tool === 'design_lock' || tool === 'design_lock_send') {
+      try {
+        if (tool === 'design_lock') {
+          const d = drawDesign(ownerId, { design: args.design || rawUtterance, customer: args.customer, fresh: args.fresh, commitment_id: execCtx?.selectedCommitmentId ?? null }, ownerLang);
+          report.results.push({ step, success: true, action_type: 'ui', executed_immediately: true, result_data: { client_action: 'design_lock_open', spec: d.spec, changed: d.changed, customer: d.customer, commitment_id: d.commitment_id }, spoken_reply: d.line });
+          report.overall_reply = d.line;
+        } else {
+          pushProposal(report, step, proposeDesignSend(ownerId, { customer: args.customer }, ownerLang));
+        }
+      } catch (e) {
+        const line = e instanceof DesignError ? e.message : (ownerLang === 'en' ? 'That did not work. Try again.' : 'Nahi hua. Dobara try kijiye.');
+        report.results.push({ step, success: false, action_type: 'ui', executed_immediately: false, error: e instanceof DesignError ? e.code : 'DESIGN_INTERNAL', result_data: { client_action: 'design_lock_open' }, spoken_reply: line });
+        report.overall_reply = line;
+      }
+      continue;
+    }
+    // ── Picture Bill: the open / named / latest order as pictures; read-only ──
+    if (tool === 'picture_bill') {
+      const pb = pictureBillFor(ownerId, { commitment_id: args.customer ? null : execCtx?.selectedCommitmentId ?? null, customer: args.customer });
+      const b = pb.bill;
+      const line = !b ? (ownerLang === 'en' ? (pb.problem === 'no_customer' ? 'I could not find that customer\'s order.' : 'There is no order yet.') : (pb.problem === 'no_customer' ? 'Us grahak ka order nahi mila.' : 'Abhi koi order nahi hai.'))
+        : ownerLang === 'en' ? `Picture bill for ${b.customer}: total ₹${b.total}, paid ₹${b.paid}, ${b.balance ? `₹${b.balance} still to pay` : 'fully paid'}. Tap "Listen" to play it in their language.`
+        : `${b.customer} ka picture bill: kul ₹${b.total}, diye ₹${b.paid}, ${b.balance ? `baaki ₹${b.balance}` : 'poore paise mil gaye'}. Unki bhasha mein sunane ke liye "Suniye" dabaiye.`;
+      report.results.push({ step, success: !!b, action_type: 'read', executed_immediately: true, result_data: { client_action: 'picture_bill_show', commitment_id: pb.commitment_id ?? null, customer_lang: pb.customer_lang ?? billLang(null), problem: pb.problem }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    // ── Access modes: change how this device shows and hears the app; never writes ──
+    if (tool === 'access_mode') {
+      const mode = String(args.mode || '');
+      const known = ['blindfold', 'deaf', 'signspeak', 'headcontrol', 'notext'].includes(mode);
+      const on = args.on === undefined ? true : args.on === true || args.on === 'true';
+      const line = known ? accessSaid(mode as any, on, ownerLang) : (ownerLang === 'en' ? 'Opening Access.' : 'Access khol rahi hoon.');
+      report.results.push({ step, success: true, action_type: 'ui', executed_immediately: true, result_data: { client_action: 'access_mode', mode: known ? mode : 'menu', on }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    // ── Blindfold Mode: open the note camera; the change is worked out by code ──
+    if (tool === 'note_check') {
+      const line = ownerLang === 'en' ? 'Hold the note in front of the camera.' : 'Note camera ke saamne pakdiye.';
+      report.results.push({ step, success: true, action_type: 'ui', executed_immediately: true, result_data: { client_action: 'note_scan' }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
+    if (tool === 'change_calc') {
+      const fromWords = parseChangeWords(rawUtterance || '');
+      const price = Number(args.price ?? fromWords?.price), paid = Number(args.paid ?? fromWords?.paid);
+      if (!Number.isFinite(price) || !Number.isFinite(paid) || price <= 0 || paid <= 0) {
+        const line = ownerLang === 'en' ? 'Say the bill and what the customer gave, like "bill 365, gave 500".' : 'Bill aur grahak ne kitna diya boliye, jaise "bill 365, 500 diye".';
+        report.results.push({ step, success: false, action_type: 'read', executed_immediately: true, error: 'CHANGE_NEEDS_NUMBERS', spoken_reply: line });
+        report.overall_reply = line;
+        continue;
+      }
+      const r = changeFor(price, paid);
+      const line = changeLine(r, ownerLang);
+      report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'change_show', ...r }, spoken_reply: line });
       report.overall_reply = line;
       continue;
     }

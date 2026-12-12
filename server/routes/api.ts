@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { applyBillSave } from '../bills.js';
 import { applyWorkerProposal } from '../workers.js';
+import { applyDesignProposal } from '../designLocks.js';
 import { clearSummaryCache, dueThisWeek, dailyHisaab, riskList, summaryStats } from '../summaries.js';
 import { voiceMode } from '../voiceMode.js';
 import crypto from 'crypto';
@@ -58,7 +59,7 @@ const handleAudioUpload = (req: Request, res: Response, next: any) => {
 import { computeHash, verifyChain, type StoredEvent } from '../hashchain.js';
 import { createProposal, getPendingProposal, generateReadbackText, routeMessage } from '../assistant.js';
 import { seedData } from '../seed.js';
-import { isUpdatesQuestion, updatesLang, isShowQrCommand } from '@zubaan/shared';
+import { isUpdatesQuestion, updatesLang, isShowQrCommand, parseAccessCommand, newFeatureCommand, designSendParts } from '@zubaan/shared';
 import { getUpdates } from '../updates.js';
 import { setShareUrl } from '../shareGuard.js';
 import { route as sharedRoute, validatePlan, checkFastPath, voiceAck, parseProposalCorrection, applyProposalCorrection, LIVE_BROWSER_VOICE_DEFAULT } from '@zubaan/shared';
@@ -786,6 +787,11 @@ export function executeProposal(proposalId: number, ownerId: number) {
     // Worker Wages: additive worker tables (not hash-chained); amounts recomputed by code at the yes
     const out = applyWorkerProposal(ownerId, proposalRow.kind, payload);
     broadcastDataChange('worker.updated');
+    return out;
+  } else if (proposalRow.kind === 'design.send') {
+    // Design Lock: an additive design_locks row with the spec fingerprint and a token link (not hash-chained)
+    const out = applyDesignProposal(ownerId, proposalRow.kind, payload);
+    broadcastDataChange('design.sent');
     return out;
   } else if (proposalRow.kind === 'bill.save') {
     // Bill Check: an additive bills row + supplier_prices, and the owner's own bill image (not hash-chained)
@@ -2027,6 +2033,24 @@ apiRouter.post('/brain/plan', async (req, res) => {
     const plan = { language: /[\u0900-\u097F\u0C80-\u0CFF]|dikha|kholo/i.test(text) ? 'hi' : 'en', steps: [{ tool: 'show_qr', args: {} }], needs_clarification: null, reply_hint: '' } as any;
     const execution = executePlan(plan, text, ownerId, { language: plan.language, selectedCommitmentId: context?.selected_commitment_id ?? null });
     return res.json({ mode: 'ai', plan, execution, telemetry: { provider: 'fast_path', model: 'local-rule', latency_ms: 1, fallback: false } });
+  }
+  // 1c. The new screens and access modes, by name: the same tools Gemini calls, answered by code in every brain mode.
+  {
+    const acc = parseAccessCommand(text);
+    const cmd = acc ? null : newFeatureCommand(text);
+    if (acc || cmd) {
+      const en = !/[ऀ-ॿಀ-೿]/.test(text) && !/\b(karo|kholo|dikhao|chalu|band|banao|batao|kitna|hai|ka|ki|ke|diye|wapas|kaunsa|yeh)\b/i.test(text);
+      const step = acc ? { tool: 'access_mode', args: { mode: acc.mode, on: acc.on } }
+        : cmd === 'access_open' ? { tool: 'access_mode', args: { mode: 'menu' } }
+        : cmd === 'design_lock' ? { tool: 'design_lock', args: { design: text, customer: designSendParts(text).customer ?? undefined } }
+        : { tool: cmd as string, args: {} };
+      // "…, Sunita ke liye, bhej do": draw, then PROPOSE the send (the owner's yes in the existing gate saves it)
+      const steps: any[] = [step];
+      if (cmd === 'design_lock' && designSendParts(text).send) steps.push({ tool: 'design_lock_send', args: { customer: designSendParts(text).customer ?? undefined } });
+      const plan = { language: en ? 'en' : 'hi', steps, needs_clarification: null, reply_hint: '' } as any;
+      const execution = executePlan(plan, text, ownerId, { language: plan.language, selectedCommitmentId: context?.selected_commitment_id ?? null });
+      return res.json({ mode: 'ai', plan, execution, telemetry: { provider: 'fast_path', model: 'local-rule', latency_ms: 1, fallback: false } });
+    }
   }
   if (isUpdatesQuestion(text)) {
     const plan = { language: updatesLang(text, context?.language), steps: [{ tool: 'get_updates', args: {} }], needs_clarification: null, reply_hint: '' } as any;

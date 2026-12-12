@@ -39,6 +39,13 @@ const OWN_PATHS: Array<[RegExp, string]> = [
   [/^records\.card-/, 'records_ask'],
   [/^updates\.show$/, 'get_updates'],
   [/^qr\.show$/, 'show_qr'],
+  [/^smart-cut\.(garment-|measure-|width-|rate$|words$|apply$)/, 'smart_cut'],          // spoken measurements → the plan
+  [/^design-lock\.send$/, 'design_lock_send'],                                            // proposes; sent after the yes
+  [/^design-lock\.(words|draw|customer|fresh|field-|flag-)/, 'design_lock'],
+  [/^picture-bill\.(pick|lang-)/, 'picture_bill'],
+  [/^access\.(mode-|open-)|^(blindfold|deaf|sign-speak|head-control|no-text)\.(mode|stop)$/, 'access_mode'],
+  [/^blindfold\.(camera|scan|auto)$/, 'note_check'],                                       // the camera opens on the owner's tap or voice
+  [/^blindfold\.change-/, 'change_calc'],
   [/^records\.export/, 'records_export'],  [/^worker-wages\.add$/, 'worker_add'],
   [/^worker-wages\.settle$/, 'worker_settle'],
   [/^worker-wages\.link$/, 'worker_send_link'],
@@ -53,6 +60,7 @@ const OWN_PATHS: Array<[RegExp, string]> = [
  */
 export const LIVE_TOOL_EXCLUDED: Array<[RegExp, string]> = [
   [/^guest\./, 'Customer link page: the customer taps it, not the owner\'s voice session.'],
+  [/^design-link\./, 'Design link page: the customer approves the sketch on their own phone, not the owner\'s voice session.'],
   [/^worker-link\./, 'Worker link page: the worker taps it on their own phone, not the owner\'s voice session.'],
   [/^(debug|trace)\.|^global\.trace-export-golden$/, 'Developer tools (debug panel, trace export).'],
   [/^(settings\.(demo-reset|clear-demo|confirm-clear|seed-demo)|checklist\.demo-reset-yes)$/, 'Wipes or reseeds data: tap only.'],
