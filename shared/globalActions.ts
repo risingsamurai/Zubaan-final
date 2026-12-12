@@ -235,6 +235,8 @@ export const GLOBAL_ACTIONS: VoiceAction[] = [
   { id: 'worker-link.note', labels: { en: 'What is wrong', hi: 'क्या गलत है' }, aliases: ['kya galat hai'], category: 'global', consequential: false, dataVoiceId: 'wl-note' },
   { id: 'worker-link.wrong', labels: { en: 'Not correct', hi: 'सही नहीं' }, aliases: ['sahi nahi'], category: 'global', consequential: false, dataVoiceId: 'wl-wrong' },
 
+  // QR: the scan-to-confirm code on the customer link card
+  { id: 'qr.show', labels: { en: 'Show the QR', hi: 'QR दिखाओ' }, aliases: ['show the qr', 'qr dikhao', 'qr code dikhao', 'क्यूआर दिखाओ'], category: 'global', consequential: false, dataVoiceId: 'qr-show' },
   // Updates: only when the owner asks; at most 5 code-made items (read-only)
   { id: 'updates.show', labels: { en: 'Updates', hi: 'आज का अपडेट' }, aliases: ['what are the updates', 'any updates', 'kya update hai', 'aaj ka update', 'updates batao', 'क्या अपडेट है', 'ಏನು ಅಪ್‌ಡೇಟ್', 'என்ன அப்டேட்'], category: 'global', consequential: false, dataVoiceId: 'nav-updates' },
   { id: 'updates.item-overdue', labels: { en: 'Open overdue payments', hi: 'देरी वाले भुगतान खोलो' }, aliases: ['overdue kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-overdue' },

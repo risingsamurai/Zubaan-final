@@ -58,8 +58,9 @@ const handleAudioUpload = (req: Request, res: Response, next: any) => {
 import { computeHash, verifyChain, type StoredEvent } from '../hashchain.js';
 import { createProposal, getPendingProposal, generateReadbackText, routeMessage } from '../assistant.js';
 import { seedData } from '../seed.js';
-import { isUpdatesQuestion, updatesLang } from '@zubaan/shared';
+import { isUpdatesQuestion, updatesLang, isShowQrCommand } from '@zubaan/shared';
 import { getUpdates } from '../updates.js';
+import { setShareUrl } from '../shareGuard.js';
 import { route as sharedRoute, validatePlan, checkFastPath, voiceAck, parseProposalCorrection, applyProposalCorrection, LIVE_BROWSER_VOICE_DEFAULT } from '@zubaan/shared';
 import { GeminiError, GEMINI_DEFAULT_MODEL } from '../providers/gemini.js';
 import {
@@ -241,7 +242,12 @@ apiRouter.get('/config', (req, res) => {
 
 // POST /api/config (Update public_base_url, speech_provider, and brain_mode)
 apiRouter.post('/config', (req, res) => {
-  const { public_base_url, speech_provider, brain_mode, app_language } = req.body;
+  const { public_base_url, speech_provider, brain_mode, app_language, share_url } = req.body;
+  if (typeof share_url === 'string' && share_url.trim()) {
+    // `npm run share`: links use the tunnel address, and the guard limits that address to /c/ and /w/ links
+    process.env.PUBLIC_BASE_URL = share_url.trim().replace(/\/$/, '');
+    setShareUrl(share_url.trim());
+  }
   if (typeof app_language === 'string' && ['hi-IN', 'en-IN', 'kn-IN', 'mr-IN'].includes(app_language)) setOwnerSetting('app_language', app_language);
   if (typeof public_base_url === 'string') {
     process.env.PUBLIC_BASE_URL = public_base_url.trim();
@@ -1970,6 +1976,14 @@ apiRouter.post('/audio/upload', (req, res) => {
   }
 });
 
+// GET /api/link-status/:token — owner side: has the customer answered this link yet? (read-only; not reachable through the share tunnel)
+apiRouter.get('/link-status/:token', (req, res) => {
+  const row = db.prepare(`SELECT c.id, c.customer_name, c.status FROM guest_tokens g JOIN commitments c ON c.id = g.scope_id
+    WHERE g.scope_type = 'commitment' AND g.token = ? AND c.owner_id = ?`).get(String(req.params.token), Number(req.query.owner_id || 1)) as { id: number; customer_name: string; status: string } | undefined;
+  if (!row) return res.status(404).json({ error: 'LINK_NOT_FOUND', message: 'No order has this link.', next_step: 'Make the customer link again.' });
+  res.json({ commitment_id: row.id, customer_name: row.customer_name, status: row.status, confirmed: row.status === 'acknowledged', disputed: row.status === 'disputed' });
+});
+
 // GET /api/updates — the same briefing for the Updates panel (read-only)
 apiRouter.get('/updates', (req, res) => {
   try { res.json(getUpdates(Number(req.query.owner_id || 1), updatesLang('', String(req.query.lang || 'hi')))); }
@@ -2009,6 +2023,11 @@ apiRouter.post('/brain/plan', async (req, res) => {
   }
 
   // 1b. "What are the updates?" in hi/en/kn/ta: answered by code at once (no model, no network), in every brain mode.
+  if (isShowQrCommand(text)) {
+    const plan = { language: /[\u0900-\u097F\u0C80-\u0CFF]|dikha|kholo/i.test(text) ? 'hi' : 'en', steps: [{ tool: 'show_qr', args: {} }], needs_clarification: null, reply_hint: '' } as any;
+    const execution = executePlan(plan, text, ownerId, { language: plan.language, selectedCommitmentId: context?.selected_commitment_id ?? null });
+    return res.json({ mode: 'ai', plan, execution, telemetry: { provider: 'fast_path', model: 'local-rule', latency_ms: 1, fallback: false } });
+  }
   if (isUpdatesQuestion(text)) {
     const plan = { language: updatesLang(text, context?.language), steps: [{ tool: 'get_updates', args: {} }], needs_clarification: null, reply_hint: '' } as any;
     const execution = executePlan(plan, text, ownerId, { language: plan.language === 'en' ? 'en' : 'hi', selectedCommitmentId: context?.selected_commitment_id ?? null });

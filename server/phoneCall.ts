@@ -5,6 +5,7 @@
 // call ends at 90 s. CODE parses the answer date. "ChainMind update karoon?" -> "haan" runs the EXISTING
 // dep.delay proposal through the existing confirm path; a listener then records the new expected date.
 // Stored: transcript text, parsed answer, status. Never call audio. No credentials: clear error + WhatsApp fallback.
+import { shareUpgradeBlocked } from './shareGuard.js';
 import crypto from 'crypto';
 import type { Server as HttpServer, IncomingMessage } from 'http';
 import type { Duplex } from 'stream';
@@ -390,6 +391,7 @@ export function attachCallStream(server: HttpServer) {
   server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => {
     const path = (req.url || '').split('?')[0];
     if (path !== '/api/calls/stream') return;
+    if (shareUpgradeBlocked(req)) { socket.destroy(); return; } // never through the share tunnel
     wssSingleton!.handleUpgrade(req, socket, head, (ws) => handlePhoneSocket(ws));
   });
 }

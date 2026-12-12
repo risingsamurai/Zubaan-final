@@ -440,6 +440,14 @@ export const CORE_TOOLS: ToolDefinition[] = [
     actionId: 'worker-wages.link',
   },
   {
+    name: 'show_qr',
+    description: 'Show the scan-to-confirm QR code of the latest customer link, or of the open order ("show the QR", "QR dikhao", "QR code dikhao"). The customer scans it and says yes on their own phone. Read-only; makes no new link.',
+    kind: 'ui',
+    consequential: false,
+    parameters: { type: 'object', properties: {} },
+    actionId: 'qr.show',
+  },
+  {
     name: 'get_updates',
     description: 'Give the owner today\'s short update, only when asked ("what are the updates", "any updates", "kya update hai", "aaj ka update", "ಏನು ಅಪ್‌ಡೇಟ್", "என்ன அப்டேட்"): at most 5 items picked by code (overdue payments, orders due today or tomorrow, orders at risk, confirmations waiting, voice notes or bills waiting), or "Everything is okay." Read-only.',
     kind: 'read',

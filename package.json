@@ -53,13 +53,15 @@
     "eval:command": "tsx scripts/eval-command.ts",
     "test:latency-panel": "tsx scripts/test-latency-panel.ts",
     "test:voice-contacts": "tsx scripts/test-voice-contacts.ts",
-    "test:pill-overlap": "tsx scripts/test-pill-overlap.ts"
+    "test:pill-overlap": "tsx scripts/test-pill-overlap.ts",
+    "share": "tsx scripts/share.ts"
   },
   "allowScripts": {
     "better-sqlite3": true
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "playwright": "^1.65.1"
+    "playwright": "^1.65.1",
+    "qrcode": "^1.5.4"
   }
 }

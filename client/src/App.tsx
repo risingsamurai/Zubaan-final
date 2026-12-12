@@ -50,6 +50,7 @@ import { BillCheck } from '../modules/BillCheck.js';
 import { WorkerWages } from '../modules/WorkerWages.js';
 import { Records } from '../modules/Records.js';
 import { UpdatesPanel, type UpdatesView } from '../ui/UpdatesPanel.js';
+import { QrConfirmCard } from '../ui/QrConfirmCard.js';
 import { useDataChanged } from '../voice/dataChanged.js';
 import { saakhSummary, type SaakhReportData } from '../modules/SaakhReport.js';
 import { Settings } from '../modules/Settings.js';
@@ -63,7 +64,7 @@ import { emitDataChanged } from '../voice/dataChanged.js';
 import { HelpCard, toggleHelpCard } from '../ui/HelpCard.js';
 import { AnswerCard, type AskAnswerView } from '../ui/AnswerCard.js';
 import { Anuvaad, ANUVAAD_EVENT, ANUVAAD_HEARD_EVENT } from '../modules/Anuvaad.js';
-import { tx, setUiLang } from '@zubaan/shared';
+import { tx, setUiLang, isUpdatesQuestion, isShowQrCommand } from '@zubaan/shared';
 import { parseInterpreterCommand, customerReply, interpreterPillLabel, APP_UNDERSTOOD_LANGS } from '@zubaan/shared';
 
 // ── Initialize action registry with all actions ──
@@ -140,6 +141,7 @@ export const App: React.FC = () => {
   const [previousScreen, setPreviousScreen] = useState<string | null>(null);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
   const [updatesView, setUpdatesView] = useState<UpdatesView | null>(null);
+  const [qrBig, setQrBig] = useState(false);
   const [pillCaption, setPillCaption] = useState<string>('');
   const [pillError, setPillError] = useState<string | null>(null);
   const [sessionEndReason, setSessionEndReason] = useState<string | null>(null);
@@ -1127,6 +1129,15 @@ export const App: React.FC = () => {
             if (r.spoken_reply) await ackThen(r.spoken_reply);
             break;
           }
+          case 'qr_show': {
+            // QR: show the scan-to-confirm code of the latest customer link (read-only; the link already exists)
+            if (data.link) {
+              setLastCreatedSendLink({ link: data.link, waLink: `https://wa.me/?text=${encodeURIComponent(`Namaste, aapka order record ho gaya hai: ${data.link}`)}` });
+              setQrBig(true);
+            }
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
           case 'updates_show': {
             // Updates: shown only because the owner asked; the panel lists the same items the voice says
             setUpdatesView({ items: data.items || [], all_clear: !!data.all_clear, checked_at: data.checked_at || new Date().toISOString() });
@@ -1653,6 +1664,13 @@ export const App: React.FC = () => {
         return;
       }
       if (fromLive) { resumeListening(); return; } // Gemini already answered this turn herself
+      // typed "what are the updates" / "QR dikhao": answered by code at once (the same tools Gemini calls), even with no key
+      if (isUpdatesQuestion(said) || isShowQrCommand(said)) {
+        try {
+          const j = await (await fetch('/api/brain/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said, owner_id: 1, context: { language: languageRef.current, selected_commitment_id: selectedCommitmentRef.current } }) })).json();
+          if (j?.execution) { await runBrainSteps(j, said, Date.now()); return; }
+        } catch { /* fall through to Gemini */ }
+      }
       // typed text or a suggestion chip: Gemini handles it as the owner's turn
       if (ear?.live.isReady() && ear.live.sendOwnerText(said)) { resumeListening(); return; }
       // not connected yet (typed before the first click, or reconnecting): open the session and send it once live
@@ -2911,7 +2929,7 @@ export const App: React.FC = () => {
               {tx("Customer Link Ready")}
             </span>
             <button
-              onClick={() => setLastCreatedSendLink(null)}
+              onClick={() => { setLastCreatedSendLink(null); setQrBig(false); }}
               data-voice="global-dismiss"
               className="text-gray-400 hover:text-white text-xs px-1"
             >
@@ -2924,6 +2942,8 @@ export const App: React.FC = () => {
               {linkStatusSent ? '✓ Customer ko bheja gaya' : 'Customer ko abhi bheja nahi'}
             </span>
           </div>
+
+          <QrConfirmCard link={lastCreatedSendLink.link} big={qrBig} onBig={() => setQrBig(true)} />
 
           <p className="text-xs font-mono break-all text-gray-200 bg-[#0d0d0d] p-2 rounded border border-[#262626] mb-2 select-all">
             {lastCreatedSendLink.link}

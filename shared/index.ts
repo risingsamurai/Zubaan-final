@@ -77,3 +77,4 @@ export * from './billCheck.js';
 export * from './workerWages.js';
 export * from './records.js';
 export * from './updates.js';
+export * from './qr.js';

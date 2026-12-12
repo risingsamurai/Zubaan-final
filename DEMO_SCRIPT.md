@@ -166,3 +166,12 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 | Owner: "What are the updates?" (or "Kya update hai?") | She answers at once, with no model: "5 updates. 2 payments are overdue: ₹1,300 … ." The Updates panel lists the same items. |
 | Tap "2 payments are overdue" | Records opens filtered to Overdue. |
 | Backup line | Press "Updates" in the top bar: the same panel. On an empty shop it shows "Everything is okay". |
+
+## New: Scan to confirm (QR), about 30 s
+Before the demo: start the server, then in a second terminal `npm run share` (prints the address and a QR).
+| Say | Judges see |
+|---|---|
+| Save a deal as usual ("haan") | The customer-link card shows a "Scan to confirm" QR and "Waiting for the customer". |
+| Owner: "QR dikhao" (or "show the QR") | The QR gets bigger. |
+| Customer scans it with their phone and presses yes | The owner's card flips to "✓ Customer confirmed" by itself. |
+| Backup line | Through the share address, only the customer page opens: the owner app answers 403. |

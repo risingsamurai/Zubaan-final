@@ -11,7 +11,8 @@ import { buildVisual } from './visual.js';
 import { rememberPayload, findMemory, memoryVisual, suggestionsFor } from '../memory.js';
 import { basicSearch, resolveReferenceSync } from '../search/meaning.js';
 import { searchStepResult, resolveStepResult, STEP_RESULTS } from '../search/present.js';
-import { prepareWhatsApp, phoneFromWords } from '../whatsapp.js';
+import { prepareWhatsApp, phoneFromWords, publicBaseUrl } from '../whatsapp.js';
+import { QR_TEXT } from '@zubaan/shared';
 import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../voiceNotes.js';
 import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
 import { recordsSummary } from '../records.js';
@@ -111,6 +112,20 @@ export function executePlan(
       continue;
     }
 
+    // ── QR: the scan-to-confirm code of the latest customer link (or the selected order's); read-only, never makes a token ──
+    if (tool === 'show_qr') {
+      const T = QR_TEXT[ownerLang];
+      const sel = execCtx?.selectedCommitmentId ?? null;
+      const row = db.prepare(`SELECT g.token, c.id, c.customer_name, c.status FROM guest_tokens g JOIN commitments c ON c.id = g.scope_id
+        WHERE g.scope_type = 'commitment' AND c.owner_id = ? ${sel ? 'AND c.id = ?' : ''} ORDER BY g.id DESC LIMIT 1`).get(...(sel ? [ownerId, sel] : [ownerId])) as { token: string; id: number; customer_name: string; status: string } | undefined;
+      const base = publicBaseUrl();
+      const line = !row ? T.none : !base ? T.local : T.shown;
+      report.results.push({ step, success: !!row && !!base, action_type: 'ui', executed_immediately: true,
+        result_data: { client_action: 'qr_show', link: row && base ? `${base}/c/${row.token}` : null, token: row?.token || null, commitment_id: row?.id || null, customer_name: row?.customer_name || null, status: row?.status || null, problem: !row ? 'no_link' : !base ? 'no_public_url' : null },
+        spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
     // ── Updates: only when asked; at most 5 items counted and worded by code; read-only ──
     if (tool === 'get_updates') {
       const u = getUpdates(ownerId, updatesLang(rawUtterance || '', execCtx?.language || plan.language));

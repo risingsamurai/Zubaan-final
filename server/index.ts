@@ -20,6 +20,7 @@ import { panchRouter } from './routes/panch.js';
 import { commandRouter } from './routes/command.js';
 import { voiceRouter } from './routes/voice.js';
 import { attachCallStream } from './phoneCall.js';
+import { shareGuard } from './shareGuard.js';
 import { warmGemini } from './providers/gemini.js';
 import { syncVectors } from './search/meaning.js';
 import { learnFromOrders, seedDemoMemory } from './memory.js';
@@ -38,6 +39,7 @@ if (fs.existsSync(rootEnv)) {
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+app.use(shareGuard); // `npm run share`: tunnel requests reach only /c/ and /w/ links and their token APIs
 app.use(cors());
 app.use('/api/voice-notes', express.json({ limit: '15mb' })); // a 10 MB voice note as base64
 app.use('/api/bills/check', express.json({ limit: '12mb' })); // an 8 MB bill photo as base64
