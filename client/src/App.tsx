@@ -836,7 +836,7 @@ export const App: React.FC = () => {
         const waUrl = `https://wa.me/?text=${encodeURIComponent(
           `Namaste, aapka order confirm ho gaya hai. Vivaran: ${guestUrl}`
         )}`;
-        setLastCreatedSendLink({ link: guestUrl, waLink: waUrl });
+        setLastCreatedSendLink({ link: guestUrl, waLink: waUrl }); setQrBig(false);
         try { navigator.clipboard?.writeText(guestUrl); } catch { }
       }
       await speakAndResume(t(language).confirmed);
@@ -2461,7 +2461,7 @@ export const App: React.FC = () => {
         const waUrl = `https://wa.me/?text=${encodeURIComponent(
           `Namaste, aapka order record ho gaya hai: ${guestUrl}`
         )}`;
-        setLastCreatedSendLink({ link: guestUrl, waLink: waUrl });
+        setLastCreatedSendLink({ link: guestUrl, waLink: waUrl }); setQrBig(false);
         try {
           if (navigator.clipboard?.writeText) {
             navigator.clipboard.writeText(guestUrl).catch(() => {});
@@ -2939,7 +2939,7 @@ export const App: React.FC = () => {
 
           <div className="mb-2">
             <span className={`text-xs font-mono px-2 py-0.5 rounded ${linkStatusSent ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800'}`}>
-              {linkStatusSent ? '✓ Customer ko bheja gaya' : 'Customer ko abhi bheja nahi'}
+              {linkStatusSent ? `✓ ${tx('Customer ko bheja gaya')}` : tx('Customer ko abhi bheja nahi')}
             </span>
           </div>
 

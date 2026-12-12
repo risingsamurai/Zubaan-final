@@ -635,6 +635,8 @@ export const UI_TEXT: Record<string, [en: string, kn: string, mr: string]> = {
   'Grahak ne confirm kiya': ['Customer confirmed', 'ಗ್ರಾಹಕರು ದೃಢೀಕರಿಸಿದರು', 'ग्राहकाने पुष्टी केली'],
   'Grahak ne kaha sahi nahi': ['Customer said it is not correct', 'ಗ್ರಾಹಕರು ಸರಿಯಿಲ್ಲ ಎಂದರು', 'ग्राहक म्हणाले बरोबर नाही'],
   'Bada QR dikhao': ['Show a bigger QR', 'ದೊಡ್ಡ QR ತೋರಿಸಿ', 'मोठा QR दाखवा'],
+  'Customer ko bheja gaya': ['Sent to the customer', 'ಗ್ರಾಹಕರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ', 'ग्राहकाला पाठवले'],
+  'Customer ko abhi bheja nahi': ['Not sent to the customer yet', 'ಇನ್ನೂ ಗ್ರಾಹಕರಿಗೆ ಕಳುಹಿಸಿಲ್ಲ', 'अजून ग्राहकाला पाठवले नाही'],
   'Counter Dubhashiya': ['Counter Interpreter', 'ಕೌಂಟರ್ ದುಭಾಷಿ', 'काउंटर दुभाषी'],
   'Bill Jaanch': ['Bill Check', 'ಬಿಲ್ ಪರಿಶೀಲನೆ', 'बिल तपासणी'],  'Awaaz Ka Order': ['Awaaz Ka Order', 'ಧ್ವನಿಯ ಆರ್ಡರ್', 'आवाजाची ऑर्डर'],
   'Grahak ka voice note daaliye; Zubaan use draft order banati hai.': ['Drop in a customer\'s voice note; Zubaan makes a draft order.', 'ಗ್ರಾಹಕರ ವಾಯ್ಸ್ ನೋಟ್ ಹಾಕಿ; Zubaan ಡ್ರಾಫ್ಟ್ ಆರ್ಡರ್ ಮಾಡುತ್ತದೆ.', 'ग्राहकाची व्हॉइस नोट टाका; Zubaan ड्राफ्ट ऑर्डर बनवते.'],
