@@ -137,3 +137,14 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 | Owner: "Message the supplier about the difference." | The WhatsApp card with a polite message listing the ₹ difference; WhatsApp opens only after "haan"; the owner presses send. |
 | Owner: "Save this bill." → "Haan." | Read-back, then the bill and its item rates are saved; the next bill from this supplier flags a price rise. |
 | Backup line | If Gemini is slow: "Bill upload karo" with the same photo used in rehearsal returns the earlier result at once (cache, labelled "Earlier result"). |
+
+## New feature: Worker Wages (was Karigar Hisaab), about 60 s
+| Say | Judges see |
+|---|---|
+| Owner: "Add worker Ramesh, phone 98765 43210, speaks Bengali." → "Haan." | Read-back, then Ramesh appears in Worker Wages. |
+| Owner: "Blouse stitching is 150 per piece." → "Haan." / "Alteration is 50." → "Haan." | Each rate is read back and saved after yes. |
+| Owner: "Ramesh did 6 blouses and 2 alterations today." | Read-back "6 × ₹150 + 2 × ₹50 = ₹1,000" (code); "Haan" saves it. |
+| Owner: "Gave Ramesh 500 advance." → "Haan." then "What do I owe Ramesh this week?" | "Work ₹1,000, advance ₹500, paid ₹0. You owe ₹500." The week sheet opens. |
+| Owner: "Send Ramesh his week." → "Haan." | WhatsApp opens with the /w/ link; on the second phone the page is in Bengali (unreviewed badge) with Correct / Not correct. Tap "Not correct", type "5 blouses". The owner's row turns "Worker disputed" with the note. |
+| Owner: "Ramesh did 5 blouses today, not 6." → "Haan." | A new correcting entry (−1 × ₹150); nothing earlier is erased. |
+| Backup line | If the second phone has no network: open the /w/ link on the laptop in a new tab and tap there. |

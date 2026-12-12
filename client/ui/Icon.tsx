@@ -63,7 +63,7 @@ const ALIAS: Record<string, string> = {
   '📝': 'file', '🕐': 'clock', '⏰': 'clock', '❌': 'x', '✕': 'x', '🧭': 'trending', '🪪': 'user', '👤': 'user', '🧑': 'user', '🖥️': 'monitor', '💾': 'database',
   ledger: 'notebook', 'promise-ledger': 'notebook', chainmind: 'link', futuresight: 'trending', 'visual-promise': 'camera', 'service-dna': 'wrench', 'daily-hisaab': 'wallet',
   baatcheet: 'messages', baatchet: 'messages', hisaab: 'wallet', anuvaad: 'languages', shop: 'store', galla: 'calculator', 'baat-pakki': 'handshake', saakh: 'shield', 'customer-link': 'link2', 'dispute-twin': 'scale',
-  'live-brain': 'cpu', memory: 'archive', 'ek-sauda': 'exchange', 'awaaz-order': 'mic', 'bill-check': 'file',
+  'live-brain': 'cpu', memory: 'archive', 'ek-sauda': 'exchange', 'awaaz-order': 'mic', 'bill-check': 'file', 'worker-wages': 'user',
 };
 
 export function iconKey(name: string | undefined | null): string {

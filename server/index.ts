@@ -14,6 +14,7 @@ import { dealRouter } from './routes/deal.js';
 import { interpreterRouter } from './routes/interpreter.js';
 import { voiceNotesRouter } from './routes/voiceNotes.js';
 import { billsRouter } from './routes/bills.js';
+import { workersRouter } from './routes/workers.js';
 import { panchRouter } from './routes/panch.js';
 import { commandRouter } from './routes/command.js';
 import { voiceRouter } from './routes/voice.js';
@@ -63,6 +64,7 @@ app.use('/api', shopRouter);
 app.use('/api', callsRouter);
 app.use('/api', gallaRouter);
 app.use('/api', dealRouter);
+app.use('/api', workersRouter); // Worker Wages: piece-rate work, wages by code, worker links
 app.use('/api', billsRouter); // Bill Check: read a supplier bill, check it by code
 app.use('/api', voiceNotesRouter); // Awaaz Ka Order: voice notes become draft orders
 app.use('/api', interpreterRouter); // Do Zubaan, Ek Sauda: the counter interpreter

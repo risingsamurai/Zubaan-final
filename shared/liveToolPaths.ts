@@ -34,6 +34,10 @@ const OWN_PATHS: Array<[RegExp, string]> = [
   [/^awaaz-order\.propose$/, 'voice_note_propose'],
   [/^bill-check\.(camera|upload|file|capture|use|retake)$/, 'bill_check'],   // camera/file open only on the owner's tap; the cursor points
   [/^bill-check\.save$/, 'bill_save'],
+  [/^worker-wages\.add$/, 'worker_add'],
+  [/^worker-wages\.settle$/, 'worker_settle'],
+  [/^worker-wages\.link$/, 'worker_send_link'],
+  [/^worker-wages\.open$/, 'worker_owed'],
   [/^bill-check\.message$/, 'bill_message_supplier'],
   [/^bill-check\.risk$/, 'bill_mark_risk'],     // the counter interpreter: its own Live tool (Gemini pauses once it runs)
 ];
@@ -44,6 +48,7 @@ const OWN_PATHS: Array<[RegExp, string]> = [
  */
 export const LIVE_TOOL_EXCLUDED: Array<[RegExp, string]> = [
   [/^guest\./, 'Customer link page: the customer taps it, not the owner\'s voice session.'],
+  [/^worker-link\./, 'Worker link page: the worker taps it on their own phone, not the owner\'s voice session.'],
   [/^(debug|trace)\.|^global\.trace-export-golden$/, 'Developer tools (debug panel, trace export).'],
   [/^(settings\.(demo-reset|clear-demo|confirm-clear|seed-demo)|checklist\.demo-reset-yes)$/, 'Wipes or reseeds data: tap only.'],
   [/^(settings\.(brain-mode|change-provider|input-url|set-base-url)|global\.brain-(ai|classic|auto))$/, 'Server configuration: set in server/.env or by tap.'],

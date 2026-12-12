@@ -230,6 +230,10 @@ export const GLOBAL_ACTIONS: VoiceAction[] = [
     consequential: false,
     dataVoiceId: 'guest-retry',
   },
+  // Worker link page (/w/<token>): the worker taps these on their own phone; not the owner's voice session
+  { id: 'worker-link.correct', labels: { en: 'Correct', hi: 'सही है' }, aliases: ['sahi hai'], category: 'global', consequential: false, dataVoiceId: 'wl-correct' },
+  { id: 'worker-link.note', labels: { en: 'What is wrong', hi: 'क्या गलत है' }, aliases: ['kya galat hai'], category: 'global', consequential: false, dataVoiceId: 'wl-note' },
+  { id: 'worker-link.wrong', labels: { en: 'Not correct', hi: 'सही नहीं' }, aliases: ['sahi nahi'], category: 'global', consequential: false, dataVoiceId: 'wl-wrong' },
 
   // Hisaab (accessible from anywhere)
   {

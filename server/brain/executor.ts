@@ -14,6 +14,7 @@ import { searchStepResult, resolveStepResult, STEP_RESULTS } from '../search/pre
 import { prepareWhatsApp, phoneFromWords } from '../whatsapp.js';
 import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../voiceNotes.js';
 import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
+import { WorkerError, owedLine, workerLink, proposeWorkerAdd, proposeRate, proposeWork, proposeAdvance, proposeSettle, proposeCorrect } from '../workers.js';
 import { affectedByDelay, findOpenPart, riskDetails, dayLabel } from '../chain.js';
 
 const SHOP_TOOLS = new Set(['customer_balance', 'order_status', 'orders_due', 'earnings', 'at_risk_orders', 'open_disputes']);
@@ -106,6 +107,30 @@ export function executePlan(
       continue;
     }
 
+    // ── Worker Wages: every write only proposes (worker.*); owed is read by code; the link reuses wa_offer ──
+    if (tool.startsWith('worker_')) {
+      try {
+        if (tool === 'worker_owed') {
+          const o = owedLine(ownerId, args, ownerLang);
+          report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'worker_open', worker_id: o.worker_id }, spoken_reply: o.line });
+          report.overall_reply = o.line;
+        } else if (tool === 'worker_send_link') {
+          const k = workerLink(ownerId, args, ownerLang);
+          const line = planLang === 'en' ? `Shall I open WhatsApp with ${k.worker_name}'s week?` : `${k.worker_name} ka hafta WhatsApp mein kholoon?`;
+          report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'wa_offer', customer_name: k.worker_name, message: k.message, wa_url: k.wa_url, app_url: k.url, phone: k.phone }, spoken_reply: line });
+          report.overall_reply = line;
+        } else {
+          const fn = { worker_add: proposeWorkerAdd, worker_rate_set: proposeRate, worker_log_work: proposeWork, worker_advance: proposeAdvance, worker_settle: proposeSettle, worker_correct: proposeCorrect }[tool as 'worker_add'];
+          if (!fn) throw new Error('unknown worker tool');
+          pushProposal(report, step, fn(ownerId, { ...args, said: rawUtterance }, ownerLang));
+        }
+      } catch (e) {
+        const line = e instanceof WorkerError ? e.message : (planLang === 'en' ? 'That did not work. Try again.' : 'Nahi hua. Dobara try kijiye.');
+        report.results.push({ step, success: false, action_type: 'ui', executed_immediately: false, error: e instanceof WorkerError ? e.code : 'WORKER_INTERNAL', result_data: { client_action: 'worker_open' }, spoken_reply: line });
+        report.overall_reply = line;
+      }
+      continue;
+    }
     // ── Bill Check: the camera opens on the page; save / at-risk only propose; the supplier message reuses wa_offer ──
     if (tool === 'bill_check') {
       const line = planLang === 'en' ? 'Show me the bill; the camera is open.' : 'Bill dikhaiye; camera khula hai.';

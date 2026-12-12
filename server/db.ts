@@ -17,6 +17,7 @@ import { migration012 } from './migrations/012-counter-deals.js';
 import { migration013 } from './migrations/013-voice-notes.js';
 import { migration014 } from './migrations/014-extract-cache.js';
 import { migration015 } from './migrations/015-bills.js';
+import { migration016 } from './migrations/016-worker-wages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,6 +63,7 @@ export function initDb() {
   migration013(db);
 migration014(db);
   migration015(db);
+  migration016(db);
 }
 
 /** One owner setting (owner_settings); null when never set. */

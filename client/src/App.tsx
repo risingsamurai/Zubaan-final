@@ -47,6 +47,7 @@ import { BaatPakki, dealController, DEAL_TRACE_EVENT } from '../modules/BaatPakk
 import { EkSauda, interpreterController } from '../modules/EkSauda.js';
 import { AwaazOrder } from '../modules/AwaazOrder.js';
 import { BillCheck } from '../modules/BillCheck.js';
+import { WorkerWages } from '../modules/WorkerWages.js';
 import { useDataChanged } from '../voice/dataChanged.js';
 import { saakhSummary, type SaakhReportData } from '../modules/SaakhReport.js';
 import { Settings } from '../modules/Settings.js';
@@ -1109,6 +1110,13 @@ export const App: React.FC = () => {
               window.dispatchEvent(new CustomEvent('zubaan:voice-note-pick', { detail: { hint: String(data.hint || '') } }));
               void ghostTo('[data-voice="vn-pick"]', tx('Voice note chuniye'));
             }, 150);
+            break;
+          }
+          case 'worker_open': {
+            // Worker Wages: show the page; with a worker id, open that worker's week sheet
+            if (currentScreenRef.current !== 'worker-wages') navigateTo('worker-wages');
+            if (data.worker_id) window.setTimeout(() => window.dispatchEvent(new CustomEvent('zubaan:worker-open', { detail: { worker_id: data.worker_id } })), 150);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
             break;
           }
           case 'bill_camera': {
@@ -2741,6 +2749,10 @@ export const App: React.FC = () => {
             )}
             {currentScreen === 'awaaz-order' && (
               <AwaazOrder language={language} speak={speakLine} presentProposal={presentInterpProposal} sendToCustomer={sendDealToCustomer} openOrder={openOrder} />
+            )}
+            {currentScreen === 'worker-wages' && (
+              <WorkerWages speak={speakLine} presentProposal={presentInterpProposal}
+                offerWhatsApp={(o) => setWaOffer({ name: o.name, message: o.message, wa_url: o.wa_url, app_url: o.app_url, phone: o.phone, link_problem: null, at: Date.now(), opened: null })} />
             )}
             {currentScreen === 'bill-check' && (
               <BillCheck language={language} speak={speakLine} presentProposal={presentInterpProposal}

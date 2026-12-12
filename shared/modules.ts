@@ -338,6 +338,17 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     unitLabel: 'bills',
   },
   {
+    id: 'worker-wages',
+    route: '/worker-wages',
+    labels: { en: 'Worker Wages', hi: 'कारीगर मज़दूरी', kn: 'ಕೆಲಸಗಾರರ ಕೂಲಿ', mr: 'कारागीर मजुरी' },
+    aliases: ['worker wages', 'karigar hisaab', 'karigar hisab', 'karigar mazdoori', 'workers', 'wages', 'कारीगर हिसाब', 'कारीगर मज़दूरी', 'mazdoori'],
+    functionalKeywords: ['worker', 'karigar', 'wages', 'piece rate', 'mazdoori', 'advance'],
+    voiceHints: { en: 'say: what do I owe Ramesh this week', hi: 'बोलो: रमेश को कितना देना है', hinglish: 'bolo: Ramesh ko kitna dena hai' },
+    description: 'Log piece-work by voice; code computes wages; each worker confirms from a link.',
+    indexMarker: '/1.6',
+    unitLabel: 'workers',
+  },
+  {
     id: 'settings',
     route: '/settings',
     labels: {
