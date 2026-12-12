@@ -137,7 +137,7 @@ export const COMMAND_LIVE_TOOLS = [
   // Do Zubaan, Ek Sauda: the counter interpreter (it speaks for itself; Live is paused while it is on)
   'interpreter_start',
   // Awaaz Ka Order: open the voice-note picker (the owner taps it), answer a draft's question, propose the order
-  'voice_note_check', 'voice_note_answer', 'voice_note_propose', 'bill_check', 'bill_save', 'bill_message_supplier', 'bill_mark_risk', 'records_open', 'records_ask', 'records_export', 'worker_add', 'worker_rate_set', 'worker_log_work', 'worker_advance', 'worker_owed', 'worker_settle', 'worker_correct', 'worker_send_link',
+  'voice_note_check', 'voice_note_answer', 'voice_note_propose', 'bill_check', 'bill_save', 'bill_message_supplier', 'bill_mark_risk', 'get_updates', 'records_open', 'records_ask', 'records_export', 'worker_add', 'worker_rate_set', 'worker_log_work', 'worker_advance', 'worker_owed', 'worker_settle', 'worker_correct', 'worker_send_link',
   // WhatsApp by voice: a code-made message + preview; WhatsApp opens after the owner's yes (the owner presses send) / copies the link
   'send_to_customer', 'ui_copy_link',
 ] as const;

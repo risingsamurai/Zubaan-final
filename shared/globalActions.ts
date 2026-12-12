@@ -235,6 +235,14 @@ export const GLOBAL_ACTIONS: VoiceAction[] = [
   { id: 'worker-link.note', labels: { en: 'What is wrong', hi: 'क्या गलत है' }, aliases: ['kya galat hai'], category: 'global', consequential: false, dataVoiceId: 'wl-note' },
   { id: 'worker-link.wrong', labels: { en: 'Not correct', hi: 'सही नहीं' }, aliases: ['sahi nahi'], category: 'global', consequential: false, dataVoiceId: 'wl-wrong' },
 
+  // Updates: only when the owner asks; at most 5 code-made items (read-only)
+  { id: 'updates.show', labels: { en: 'Updates', hi: 'आज का अपडेट' }, aliases: ['what are the updates', 'any updates', 'kya update hai', 'aaj ka update', 'updates batao', 'क्या अपडेट है', 'ಏನು ಅಪ್‌ಡೇಟ್', 'என்ன அப்டேட்'], category: 'global', consequential: false, dataVoiceId: 'nav-updates' },
+  { id: 'updates.item-overdue', labels: { en: 'Open overdue payments', hi: 'देरी वाले भुगतान खोलो' }, aliases: ['overdue kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-overdue' },
+  { id: 'updates.item-due_soon', labels: { en: 'Open orders due soon', hi: 'जल्दी देने वाले ऑर्डर खोलो' }, aliases: ['aaj kal ke order kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-due_soon' },
+  { id: 'updates.item-at_risk', labels: { en: 'Open orders at risk', hi: 'खतरे वाले ऑर्डर खोलो' }, aliases: ['risk wale order kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-at_risk' },
+  { id: 'updates.item-confirm', labels: { en: 'Open confirmations waiting', hi: 'बाकी पुष्टि खोलो' }, aliases: ['pushti baaki kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-confirm' },
+  { id: 'updates.item-inbox', labels: { en: 'Open voice notes or bills waiting', hi: 'इंतज़ार वाले नोट या बिल खोलो' }, aliases: ['voice note kholo'], category: 'global', consequential: false, dataVoiceId: 'up-item-inbox' },
+
   // Hisaab (accessible from anywhere)
   {
     id: 'global.hisaab',

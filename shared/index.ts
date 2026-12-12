@@ -76,3 +76,4 @@ export * from './voiceNote.js';
 export * from './billCheck.js';
 export * from './workerWages.js';
 export * from './records.js';
+export * from './updates.js';

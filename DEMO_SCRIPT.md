@@ -159,3 +159,10 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 | Owner: "Export this." | The CSV of the current view downloads (every row, not just the page). |
 | Owner: "Word mein export karo." | A .docx downloads: cover page, summary, every tab, bill photos, page numbers. |
 | Backup line | Click the Overdue card, then a row, then "Export CSV" by hand: the same results without voice. |
+
+## New: Updates briefing, about 20 s
+| Say | Judges see |
+|---|---|
+| Owner: "What are the updates?" (or "Kya update hai?") | She answers at once, with no model: "5 updates. 2 payments are overdue: ₹1,300 … ." The Updates panel lists the same items. |
+| Tap "2 payments are overdue" | Records opens filtered to Overdue. |
+| Backup line | Press "Updates" in the top bar: the same panel. On an empty shop it shows "Everything is okay". |

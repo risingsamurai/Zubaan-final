@@ -58,6 +58,8 @@ const handleAudioUpload = (req: Request, res: Response, next: any) => {
 import { computeHash, verifyChain, type StoredEvent } from '../hashchain.js';
 import { createProposal, getPendingProposal, generateReadbackText, routeMessage } from '../assistant.js';
 import { seedData } from '../seed.js';
+import { isUpdatesQuestion, updatesLang } from '@zubaan/shared';
+import { getUpdates } from '../updates.js';
 import { route as sharedRoute, validatePlan, checkFastPath, voiceAck, parseProposalCorrection, applyProposalCorrection, LIVE_BROWSER_VOICE_DEFAULT } from '@zubaan/shared';
 import { GeminiError, GEMINI_DEFAULT_MODEL } from '../providers/gemini.js';
 import {
@@ -1968,6 +1970,12 @@ apiRouter.post('/audio/upload', (req, res) => {
   }
 });
 
+// GET /api/updates — the same briefing for the Updates panel (read-only)
+apiRouter.get('/updates', (req, res) => {
+  try { res.json(getUpdates(Number(req.query.owner_id || 1), updatesLang('', String(req.query.lang || 'hi')))); }
+  catch { res.status(500).json({ error: 'UPDATES_INTERNAL', message: 'Updates could not be read.', next_step: 'Try again.' }); }
+});
+
 // POST /api/brain/plan — LLM Controller endpoint
 apiRouter.post('/brain/plan', async (req, res) => {
   const { text, context, mode: requestedMode } = req.body;
@@ -1998,6 +2006,13 @@ apiRouter.post('/brain/plan', async (req, res) => {
         fallback: false,
       },
     });
+  }
+
+  // 1b. "What are the updates?" in hi/en/kn/ta: answered by code at once (no model, no network), in every brain mode.
+  if (isUpdatesQuestion(text)) {
+    const plan = { language: updatesLang(text, context?.language), steps: [{ tool: 'get_updates', args: {} }], needs_clarification: null, reply_hint: '' } as any;
+    const execution = executePlan(plan, text, ownerId, { language: plan.language === 'en' ? 'en' : 'hi', selectedCommitmentId: context?.selected_commitment_id ?? null });
+    return res.json({ mode: 'ai', plan, execution, telemetry: { provider: 'fast_path', model: 'local-rule', latency_ms: 1, fallback: false } });
   }
 
   // 2. Check brain mode: classic | gemini | auto | ai (legacy: any configured provider)

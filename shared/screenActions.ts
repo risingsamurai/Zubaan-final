@@ -906,7 +906,7 @@ export const SCREEN_ACTIONS: VoiceAction[] = [
   { id: 'records.from', labels: { en: 'From date', hi: 'से तारीख' }, aliases: ['se tareekh'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-from' },
   { id: 'records.to', labels: { en: 'To date', hi: 'तक तारीख' }, aliases: ['tak tareekh'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-to' },
   { id: 'records.card-earned', labels: { en: 'Total earned', hi: 'कुल कमाई' }, aliases: ['total earned'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-earned' },
-  { id: 'records.card-to_collect', labels: { en: 'To collect', hi: 'लेना बाकी' }, aliases: ['to collect'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-to_collect' },
+  { id: 'records.card-to_collect', labels: { en: 'To collect', hi: 'लेना बाकी' }, aliases: ['to collect', 'kitna paisa baaki hai', 'kitna baaki hai', 'lena baaki'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-to_collect' },
   { id: 'records.card-overdue', labels: { en: 'Overdue', hi: 'देर वाला बाकी' }, aliases: ['overdue'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-overdue' },
   { id: 'records.card-spent', labels: { en: 'Spent', hi: 'खर्च' }, aliases: ['spent'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-spent' },
   { id: 'records.card-net', labels: { en: 'Net', hi: 'बचत' }, aliases: ['net'], category: 'screen', screen: 'records', consequential: false, dataVoiceId: 'rc-card-net' },

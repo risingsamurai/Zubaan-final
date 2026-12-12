@@ -49,6 +49,7 @@ import { AwaazOrder } from '../modules/AwaazOrder.js';
 import { BillCheck } from '../modules/BillCheck.js';
 import { WorkerWages } from '../modules/WorkerWages.js';
 import { Records } from '../modules/Records.js';
+import { UpdatesPanel, type UpdatesView } from '../ui/UpdatesPanel.js';
 import { useDataChanged } from '../voice/dataChanged.js';
 import { saakhSummary, type SaakhReportData } from '../modules/SaakhReport.js';
 import { Settings } from '../modules/Settings.js';
@@ -138,6 +139,7 @@ export const App: React.FC = () => {
   });
   const [previousScreen, setPreviousScreen] = useState<string | null>(null);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
+  const [updatesView, setUpdatesView] = useState<UpdatesView | null>(null);
   const [pillCaption, setPillCaption] = useState<string>('');
   const [pillError, setPillError] = useState<string | null>(null);
   const [sessionEndReason, setSessionEndReason] = useState<string | null>(null);
@@ -1122,6 +1124,12 @@ export const App: React.FC = () => {
               const target = data.highlight ? `[data-testid="rc-card-${data.highlight}"]` : data.tab ? `[data-testid="rc-tab-${data.tab}"]` : '[data-testid="rc-cards"]';
               void ghostTo(target, tx('Records'));
             }, 200);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
+          case 'updates_show': {
+            // Updates: shown only because the owner asked; the panel lists the same items the voice says
+            setUpdatesView({ items: data.items || [], all_clear: !!data.all_clear, checked_at: data.checked_at || new Date().toISOString() });
             if (r.spoken_reply) await ackThen(r.spoken_reply);
             break;
           }
@@ -2614,6 +2622,7 @@ export const App: React.FC = () => {
         onOpenSettings={() => navigateTo('settings')}
         onOpenCommand={openCommand}
         onOpenRecords={() => navigateTo('records')}
+        onOpenUpdates={() => { void fetch(`/api/updates?lang=${language}`).then((r) => r.json()).then((u) => setUpdatesView({ items: u.items || [], all_clear: !!u.all_clear, checked_at: u.checked_at })).catch(() => undefined); }}
         commandLangTag={commandOpen && voiceMode !== 'gemini_only' ? formatLangTag(cmdLangs) : undefined}
         engine={voiceMode === 'gemini_only' ? { label: 'Gemini', state: earMode === 'live' ? 'live' : earMode === 'connecting' || earMode === 'reconnecting' ? 'connecting' : 'off' } : undefined}
         onCommandLanguage={commandOpen ? (code: string) => { applyCommandLanguageRef.current({ input: code, reply: code, screen: code } as LangSwitch); } : undefined}
@@ -2807,6 +2816,12 @@ export const App: React.FC = () => {
         )}
       </ErrorBoundary>
       </div>
+
+      <UpdatesPanel view={updatesView} onClose={() => setUpdatesView(null)} onOpen={(it) => {
+        setUpdatesView(null);
+        navigateTo(it.module);
+        if (it.filter) window.setTimeout(() => window.dispatchEvent(new CustomEvent('zubaan:records-filter', { detail: { tab: it.filter?.tab || null, status: it.filter?.status || null, period: 'all', q: null, sort: null, highlight: null } })), 250);
+      }} />
 
       {/* Live streaming draft card during utterance */}
       <LiveDraftCard draft={liveDraft} />

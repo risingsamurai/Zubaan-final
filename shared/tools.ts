@@ -440,6 +440,14 @@ export const CORE_TOOLS: ToolDefinition[] = [
     actionId: 'worker-wages.link',
   },
   {
+    name: 'get_updates',
+    description: 'Give the owner today\'s short update, only when asked ("what are the updates", "any updates", "kya update hai", "aaj ka update", "ಏನು ಅಪ್‌ಡೇಟ್", "என்ன அப்டேட்"): at most 5 items picked by code (overdue payments, orders due today or tomorrow, orders at risk, confirmations waiting, voice notes or bills waiting), or "Everything is okay." Read-only.',
+    kind: 'read',
+    consequential: false,
+    parameters: { type: 'object', properties: {} },
+    actionId: 'updates.show',
+  },
+  {
     name: 'records_open',
     description: 'Open Records, the main database of the whole shop ("open database", "database kholo", "records dikhao", "show pending orders", "overdue orders", "this month\'s payments", "Ravi ke saare orders", "sort by amount"). Read-only; runs straight away.',
     kind: 'navigate',

@@ -16,6 +16,8 @@ import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../
 import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
 import { recordsSummary } from '../records.js';
 import { recordsAnswer } from '@zubaan/shared';
+import { getUpdates } from '../updates.js';
+import { updatesLang } from '@zubaan/shared';
 import { WorkerError, owedLine, workerLink, proposeWorkerAdd, proposeRate, proposeWork, proposeAdvance, proposeSettle, proposeCorrect } from '../workers.js';
 import { affectedByDelay, findOpenPart, riskDetails, dayLabel } from '../chain.js';
 
@@ -109,6 +111,13 @@ export function executePlan(
       continue;
     }
 
+    // ── Updates: only when asked; at most 5 items counted and worded by code; read-only ──
+    if (tool === 'get_updates') {
+      const u = getUpdates(ownerId, updatesLang(rawUtterance || '', execCtx?.language || plan.language));
+      report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'updates_show', items: u.items, all_clear: u.all_clear, checked_at: u.checked_at }, spoken_reply: u.spoken });
+      report.overall_reply = u.spoken;
+      continue;
+    }
     // ── Records: read-only; filters and questions run straight away; answers are code-made from the records ──
     if (tool === 'records_open' || tool === 'records_ask' || tool === 'records_export') {
       const sortMap: Record<string, string> = { amount: 'total', date: 'created', balance: 'balance', name: 'customer' };

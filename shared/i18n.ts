@@ -1183,7 +1183,7 @@ export const HELP_SCREENS: HelpScreen[] = [
 export interface HelpContent { what: string[]; link?: string }
 
 export const HELP_COMMANDS: Record<HelpScreen, string[]> = {
-  home: ['Promise Ledger kholo', 'Sharma ji 2000 ka, 500 advance', 'aaj kitna kamaya', 'Sharma ji ka kitna baaki hai', 'FutureSight kholo'],
+  home: ['Promise Ledger kholo', 'Sharma ji 2000 ka, 500 advance', 'aaj kitna kamaya', 'Sharma ji ka kitna baaki hai', 'kya update hai'],
   'promise-ledger': ['pehla order kholo', 'Sharma ji ka order kholo', 'Sharma ji ne 500 diye', 'peeche jao'],
   'commitment-detail': ['verify karo', 'hash details dikhao', 'Screen Glass part jodo', 'next', 'peeche jao'],
   chainmind: ['Screen Glass late hai', 'brake pad part jodo', 'Supplier ko phone karke pucho kapda kab aayega', 'FutureSight kholo'],
@@ -1199,7 +1199,7 @@ export const HELP_COMMANDS: Record<HelpScreen, string[]> = {
   galla: ['galla gino', '500 ke 5', 'ho gaya', 'expected dikhao', 'aise hi band karo'],
   'baat-pakki': ['sauda suno', 'sauda khatam', 'ruko', 'advance 500', 'phir se padho'],
   'awaaz-order': ['I have a voice note from a customer', 'check this voice note', 'this is from Meena', 'make the order', 'skip this one'],
-  records: ['open database', 'how much did I earn this month', 'kitna paisa baaki hai', 'show overdue orders', 'Ravi ke saare orders', 'export this'],
+  records: ['open database', 'how much did I earn this month', 'kitna paisa baaki hai', 'show overdue orders', 'export this'],
   'worker-wages': ['add worker Ramesh, phone 98765 43210, speaks Bengali', 'blouse stitching is 150 per piece', 'Ramesh did 6 blouses and 2 alterations today', 'what do I owe Ramesh this week', 'send Ramesh his week'],
   'bill-check': ['check this bill', 'bill jaanch karo', 'save this bill', 'message the supplier about the difference', 'mark Meena\'s order at risk'],
   'ek-sauda': ['interpreter shuru karo', 'grahak Tamil bolta hai', 'nahi, Telugu', 'sauda likho', 'interpreter band karo'],

@@ -37,6 +37,7 @@ const OWN_PATHS: Array<[RegExp, string]> = [
 
   [/^records\.(period-|tab-|status|sort|search)/, 'records_open'],
   [/^records\.card-/, 'records_ask'],
+  [/^updates\.show$/, 'get_updates'],
   [/^records\.export/, 'records_export'],  [/^worker-wages\.add$/, 'worker_add'],
   [/^worker-wages\.settle$/, 'worker_settle'],
   [/^worker-wages\.link$/, 'worker_send_link'],
