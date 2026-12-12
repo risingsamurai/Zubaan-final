@@ -349,6 +349,17 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     unitLabel: 'workers',
   },
   {
+    id: 'records',
+    route: '/records',
+    labels: { en: 'Records', hi: 'रिकॉर्ड्स', kn: 'ದಾಖಲೆಗಳು', mr: 'नोंदी' },
+    aliases: ['records', 'database', 'main database', 'open database', 'database kholo', 'records dikhao', 'open records', 'sab records', 'रिकॉर्ड्स', 'डेटाबेस', 'saara hisaab'],
+    functionalKeywords: ['records', 'database', 'all orders', 'all payments', 'export'],
+    voiceHints: { en: 'say: open database', hi: 'बोलो: डेटाबेस खोलो', hinglish: 'bolo: database kholo' },
+    description: 'The whole shop in one read-only place: orders, payments, customers, suppliers, workers, activity.',
+    indexMarker: '/1.7',
+    unitLabel: 'records',
+  },
+  {
     id: 'settings',
     route: '/settings',
     labels: {

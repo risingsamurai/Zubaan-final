@@ -369,3 +369,13 @@ body {
 .zb-pcard img, .zb-pcard-noimg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #161616; }
 .zb-pcard-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
 @container (max-width: 400px) { .zb-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Records: on a phone each table row becomes a card (label from data-label); the table scrolls inside its box */
+@media (max-width: 640px) {
+  .rc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rc-table, .rc-table tbody, .rc-table tr, .rc-table td { display: block; width: 100%; }
+  .rc-table tr { border: 1px solid #27272a; border-radius: 8px; margin: 8px 0; padding: 4px 8px; }
+  .rc-table td { display: flex; justify-content: space-between; gap: 8px; text-align: right; padding: 2px 0; max-width: none !important; }
+  .rc-table td::before { content: attr(data-label); color: #a1a1aa; font-family: inherit; text-align: left; }
+  .zb-records .rc-table-wrap { max-height: none; border: 0; }
+}

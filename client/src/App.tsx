@@ -48,6 +48,7 @@ import { EkSauda, interpreterController } from '../modules/EkSauda.js';
 import { AwaazOrder } from '../modules/AwaazOrder.js';
 import { BillCheck } from '../modules/BillCheck.js';
 import { WorkerWages } from '../modules/WorkerWages.js';
+import { Records } from '../modules/Records.js';
 import { useDataChanged } from '../voice/dataChanged.js';
 import { saakhSummary, type SaakhReportData } from '../modules/SaakhReport.js';
 import { Settings } from '../modules/Settings.js';
@@ -1110,6 +1111,24 @@ export const App: React.FC = () => {
               window.dispatchEvent(new CustomEvent('zubaan:voice-note-pick', { detail: { hint: String(data.hint || '') } }));
               void ghostTo('[data-voice="vn-pick"]', tx('Voice note chuniye'));
             }, 150);
+            break;
+          }
+          case 'records_open': {
+            // Records: open the page, then apply the filters / highlight the voice asked for (read-only)
+            if (currentScreenRef.current !== 'records') navigateTo('records');
+            const detail = { tab: data.tab || null, status: data.status || null, period: data.period || null, q: data.q || null, sort: data.sort || null, highlight: data.highlight || null };
+            window.setTimeout(() => {
+              window.dispatchEvent(new CustomEvent('zubaan:records-filter', { detail }));
+              const target = data.highlight ? `[data-testid="rc-card-${data.highlight}"]` : data.tab ? `[data-testid="rc-tab-${data.tab}"]` : '[data-testid="rc-cards"]';
+              void ghostTo(target, tx('Records'));
+            }, 200);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
+            break;
+          }
+          case 'records_export': {
+            if (currentScreenRef.current !== 'records') navigateTo('records');
+            window.setTimeout(() => window.dispatchEvent(new CustomEvent('zubaan:records-export', { detail: { format: data.format || 'csv' } })), 400);
+            if (r.spoken_reply) await ackThen(r.spoken_reply);
             break;
           }
           case 'worker_open': {
@@ -2594,6 +2613,7 @@ export const App: React.FC = () => {
         fallbackReason={lastFallbackReason}
         onOpenSettings={() => navigateTo('settings')}
         onOpenCommand={openCommand}
+        onOpenRecords={() => navigateTo('records')}
         commandLangTag={commandOpen && voiceMode !== 'gemini_only' ? formatLangTag(cmdLangs) : undefined}
         engine={voiceMode === 'gemini_only' ? { label: 'Gemini', state: earMode === 'live' ? 'live' : earMode === 'connecting' || earMode === 'reconnecting' ? 'connecting' : 'off' } : undefined}
         onCommandLanguage={commandOpen ? (code: string) => { applyCommandLanguageRef.current({ input: code, reply: code, screen: code } as LangSwitch); } : undefined}
@@ -2750,6 +2770,7 @@ export const App: React.FC = () => {
             {currentScreen === 'awaaz-order' && (
               <AwaazOrder language={language} speak={speakLine} presentProposal={presentInterpProposal} sendToCustomer={sendDealToCustomer} openOrder={openOrder} />
             )}
+            {currentScreen === 'records' && <Records openOrder={openOrder} navigate={(sc) => navigateTo(sc as any)} speak={speakLine} />}
             {currentScreen === 'worker-wages' && (
               <WorkerWages speak={speakLine} presentProposal={presentInterpProposal}
                 offerWhatsApp={(o) => setWaOffer({ name: o.name, message: o.message, wa_url: o.wa_url, app_url: o.app_url, phone: o.phone, link_problem: null, at: Date.now(), opened: null })} />

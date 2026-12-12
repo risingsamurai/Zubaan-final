@@ -148,3 +148,13 @@ Backup line if the model is slow or down: the page shows "Can't process voice no
 | Owner: "Send Ramesh his week." → "Haan." | WhatsApp opens with the /w/ link; on the second phone the page is in Bengali (unreviewed badge) with Correct / Not correct. Tap "Not correct", type "5 blouses". The owner's row turns "Worker disputed" with the note. |
 | Owner: "Ramesh did 5 blouses today, not 6." → "Haan." | A new correcting entry (−1 × ₹150); nothing earlier is erased. |
 | Backup line | If the second phone has no network: open the /w/ link on the laptop in a new tab and tap there. |
+
+## New: Records (the main database), about 40 s
+| Say | Judges see |
+|---|---|
+| Owner: "Open database." (or "Records dikhao") | Records opens: six cards (Total earned, To collect, Overdue, Spent, Net, Orders), two charts, the record-chain strip "Record chain checked · intact · <time>". |
+| Owner: "How much did I earn this month?" | She says the code-made amount ("You received ₹… this month."); the Total earned card is highlighted and the Payments tab opens. |
+| Owner: "Kitna paisa baaki hai?" / "Who owes the most?" | "₹… is still to collect." / "<name> owes the most: ₹…", with the matching card and the Customers tab sorted by balance. |
+| Owner: "Show overdue orders." | The table filters to Overdue; click a row: the side drawer shows the full order with "Open in module". |
+| Owner: "Export this." | The CSV of the current view downloads (every row, not just the page). |
+| Backup line | Click the Overdue card, then a row, then "Export CSV" by hand: the same results without voice. |

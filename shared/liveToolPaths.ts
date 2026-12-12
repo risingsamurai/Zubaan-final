@@ -34,7 +34,10 @@ const OWN_PATHS: Array<[RegExp, string]> = [
   [/^awaaz-order\.propose$/, 'voice_note_propose'],
   [/^bill-check\.(camera|upload|file|capture|use|retake)$/, 'bill_check'],   // camera/file open only on the owner's tap; the cursor points
   [/^bill-check\.save$/, 'bill_save'],
-  [/^worker-wages\.add$/, 'worker_add'],
+
+  [/^records\.(period-|tab-|status|sort|search)/, 'records_open'],
+  [/^records\.card-/, 'records_ask'],
+  [/^records\.export/, 'records_export'],  [/^worker-wages\.add$/, 'worker_add'],
   [/^worker-wages\.settle$/, 'worker_settle'],
   [/^worker-wages\.link$/, 'worker_send_link'],
   [/^worker-wages\.open$/, 'worker_owed'],

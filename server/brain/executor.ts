@@ -14,6 +14,8 @@ import { searchStepResult, resolveStepResult, STEP_RESULTS } from '../search/pre
 import { prepareWhatsApp, phoneFromWords } from '../whatsapp.js';
 import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../voiceNotes.js';
 import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
+import { recordsSummary } from '../records.js';
+import { recordsAnswer } from '@zubaan/shared';
 import { WorkerError, owedLine, workerLink, proposeWorkerAdd, proposeRate, proposeWork, proposeAdvance, proposeSettle, proposeCorrect } from '../workers.js';
 import { affectedByDelay, findOpenPart, riskDetails, dayLabel } from '../chain.js';
 
@@ -107,6 +109,33 @@ export function executePlan(
       continue;
     }
 
+    // ── Records: read-only; filters and questions run straight away; answers are code-made from the records ──
+    if (tool === 'records_open' || tool === 'records_ask' || tool === 'records_export') {
+      const sortMap: Record<string, string> = { amount: 'total', date: 'created', balance: 'balance', name: 'customer' };
+      if (tool === 'records_export') {
+        const fmt = args.format === 'word' ? 'word' : 'csv';
+        const line = planLang === 'en' ? (fmt === 'word' ? 'Making the Word file.' : 'Downloading this view as CSV.') : (fmt === 'word' ? 'Word file bana rahi hoon.' : 'Yeh view CSV mein download ho raha hai.');
+        report.results.push({ step, success: true, action_type: 'ui', executed_immediately: true, result_data: { client_action: 'records_export', format: fmt }, spoken_reply: line });
+        report.overall_reply = line;
+        continue;
+      }
+      if (tool === 'records_open') {
+        const filters = { tab: args.tab || (args.status ? 'orders' : null), status: args.status || null, period: args.period || null, q: args.q || null, sort: args.sort ? (sortMap[String(args.sort)] || null) : null };
+        const line = planLang === 'en' ? 'Here are the records.' : 'Yeh rahe records.';
+        report.results.push({ step, success: true, action_type: 'nav', executed_immediately: true, result_data: { client_action: 'records_open', ...filters }, spoken_reply: line });
+        report.overall_reply = line;
+        continue;
+      }
+      const period = String(args.period || (['to_collect', 'overdue', 'top_debtor', 'pending_orders'].includes(String(args.question)) ? 'all' : 'month'));
+      const s = recordsSummary(ownerId, { period });
+      const line = recordsAnswer(String(args.question) as any, s, period, ownerLang);
+      const highlight = ({ earned: 'earned', to_collect: 'to_collect', overdue: 'overdue', spent: 'spent', net: 'net', pending_orders: 'orders', orders: 'orders', top_debtor: 'to_collect' } as Record<string, string>)[String(args.question)] || 'earned';
+      const status = args.question === 'overdue' ? 'overdue' : args.question === 'pending_orders' ? 'open' : null;
+      const tab = args.question === 'top_debtor' ? 'customers' : args.question === 'earned' ? 'payments' : 'orders';
+      report.results.push({ step, success: true, action_type: 'read', executed_immediately: true, result_data: { client_action: 'records_open', tab, status, period, highlight, sort: args.question === 'top_debtor' ? 'balance' : null }, spoken_reply: line });
+      report.overall_reply = line;
+      continue;
+    }
     // ── Worker Wages: every write only proposes (worker.*); owed is read by code; the link reuses wa_offer ──
     if (tool.startsWith('worker_')) {
       try {

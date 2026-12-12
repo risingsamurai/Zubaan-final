@@ -16,6 +16,7 @@ interface TopNavProps {
   fallbackReason?: string | null;
   onOpenSettings?: () => void;
   onOpenCommand?: () => void;
+  onOpenRecords?: () => void;
   /** fold the top bars into a 28 px strip (chevron; also Ctrl+Shift+H or voice) */
   onHideBar?: () => void;
   /** On /command: the shared "IN → REPLY · SCREEN" tag, and a handler that sets all three to one language. */
@@ -38,6 +39,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   fallbackReason,
   onOpenSettings,
   onOpenCommand,
+  onOpenRecords,
   onHideBar,
   commandLangTag,
   onCommandLanguage,
@@ -129,6 +131,14 @@ export const TopNav: React.FC<TopNavProps> = ({
         <span className="hidden md:inline-block px-2.5 py-1.5 rounded bg-[#111111] border border-[#1F1F1F] text-gray-400">
           Ctrl+Space
         </span>
+
+        {/* Records: the whole shop, read-only */}
+        {onOpenRecords && (
+          <button type="button" onClick={onOpenRecords} data-voice="nav-records" data-testid="nav-records"
+            className="px-2.5 py-1.5 rounded bg-[#111111] border border-[#1F1F1F] text-white hover:bg-[#1a1a1a] transition">
+            <span className="inline-flex items-center gap-1.5" title={tx('Records')}><Icon name="database" size={14} /><span className="hidden sm:inline">{tx('Records')}</span></span>
+          </button>
+        )}
 
         {/* Checklist link */}
         {onOpenCommand && (
