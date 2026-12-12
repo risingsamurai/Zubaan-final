@@ -249,7 +249,7 @@ export const ShopWindow: React.FC<{ language: string }> = ({ language }) => {
 
   return (
     <div className="zb-page" data-testid="shop-window" data-stage={stage}>
-      <PageHead title="Bolo Aur Becho" sub={tx('Saamaan bolkar dukaan mein daalo; grahak link se bolkar order dete hain.')} actions={<>
+      <PageHead title={tx('Bolo Aur Becho')} sub={tx('Saamaan bolkar dukaan mein daalo; grahak link se bolkar order dete hain.')} actions={<>
         <button type="button" data-voice="shop-new" className="zb-btn zb-btn-primary" onClick={() => say('naya product')}>{tx('Naya product')}</button>
         {stage === 'camera' && <button type="button" data-voice="shop-capture" className="zb-btn" onClick={() => say('photo lo')}>{tx('Photo lo')}</button>}
         <button type="button" data-voice="shop-requests" className="zb-btn" onClick={() => say('kya order aaye')}>{tx('Kya order aaye?')}{pendingReqs.length ? ` (${pendingReqs.length})` : ''}</button>

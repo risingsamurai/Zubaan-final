@@ -81,7 +81,7 @@ const STR = {
     actorLabels: { owner: 'आप', customer: 'ग्राहक', system: 'सिस्टम' } as Record<string, string>,
   },
   en: {
-    title: 'Baatcheet',
+    title: 'Customer Chats',
     sub: 'One slip per order: every customer reply, searchable',
     mSlips: 'Slips', mReplied: 'Replied', mWaiting: 'Waiting for reply', mDisputes: 'Objections',
     item: 'Item', lastMessage: 'Last message', when: 'When', statusH: 'Status', results: 'results', noHits: 'Nothing found. Try another word.',

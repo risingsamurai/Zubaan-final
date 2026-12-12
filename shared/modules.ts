@@ -209,12 +209,12 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     id: 'daily-hisaab',
     route: '/daily-hisaab',
     labels: {
-      en: 'Daily Hisaab',
+      en: 'Daily Accounts',
       hi: 'डेली हिसाब',
       kn: 'ದೈನಂದಿನ ಲೆಕ್ಕ',
       mr: 'दैनिक हिशोब',
     },
-    aliases: [
+    aliases: ['daily accounts', 'accounts', 
       'daily hisaab', 'dailyhisaab', 'hisaab', 'hisaab kitaab', 'hisab',
       'daily hisab', 'डेली हिसाब', 'हिसाब', 'आज का हिसाब', 'aaj ka hisaab',
     ],
@@ -235,12 +235,12 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     id: 'baatchet',
     route: '/baatchet',
     labels: {
-      en: 'Baatcheet',
+      en: 'Customer Chats',
       hi: 'बातचीत',
       kn: 'ಬಾತ್ಚೀಟ್',
       mr: 'बातचीत',
     },
-    aliases: ['baatchet', 'baat chet', 'slip', 'बातचीत', 'slip dikhao', 'chats'],
+    aliases: ['customer chats', 'customer chat', 'baatchet', 'baat chet', 'slip', 'बातचीत', 'slip dikhao', 'chats'],
     functionalKeywords: ['baatchet', 'slip', 'customer reply', 'kya kaha', 'search slip'],
     voiceHints: {
       en: 'say: open baatchet',
@@ -255,12 +255,12 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     id: 'anuvaad',
     route: '/anuvaad',
     labels: {
-      en: 'Anuvaad',
+      en: 'Live Translator',
       hi: 'अनुवाद',
       kn: 'ಅನುವಾದ',
       mr: 'भाषांतर',
     },
-    aliases: ['anuvaad', 'anuwaad', 'anuvad', 'translator', 'translation', 'अनुवाद', 'ಅನುವಾದ', 'भाषांतर'],
+    aliases: ['live translator', 'anuvaad', 'anuwaad', 'anuvad', 'translator', 'translation', 'अनुवाद', 'ಅನುವಾದ', 'भाषांतर'],
     functionalKeywords: ['translate', 'anuvaad', 'dusri bhasha', 'customer language'],
     voiceHints: {
       en: 'say: open anuvaad',
@@ -274,8 +274,8 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     id: 'shop',
     route: '/shop',
-    labels: { en: 'Bolo Aur Becho', hi: 'बोलो और बेचो', kn: 'ಹೇಳಿ ಮಾರಿ', mr: 'बोला आणि विका' },
-    aliases: ['bolo aur becho', 'shop window', 'online dukaan', 'meri dukaan', 'बोलो और बेचो', 'ಹೇಳಿ ಮಾರಿ', 'बोला आणि विका'],
+    labels: { en: 'Sell by Voice', hi: 'बोलो और बेचो', kn: 'ಹೇಳಿ ಮಾರಿ', mr: 'बोला आणि विका' },
+    aliases: ['bolo aur becho', 'sell by voice', 'shop window', 'online dukaan', 'meri dukaan', 'बोलो और बेचो', 'ಹೇಳಿ ಮಾರಿ', 'बोला आणि विका'],
     functionalKeywords: ['naya product', 'products', 'order request', 'online shop'],
     voiceHints: { en: 'say: naya product', hi: 'बोलो: नया प्रोडक्ट', hinglish: 'bolo: naya product' },
     description: 'Voice shop window: photo + spoken description -> product page; visitors order by voice; requests need your "haan".',
@@ -285,7 +285,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     id: 'galla',
     route: '/galla',
-    labels: { en: 'Galla Milan', hi: 'गल्ला मिलान', kn: 'ಗಲ್ಲಾ ಮಿಲನ', mr: 'गल्ला मिलान' },
+    labels: { en: 'Cash Count', hi: 'गल्ला मिलान', kn: 'ಗಲ್ಲಾ ಮಿಲನ', mr: 'गल्ला मिलान' },
     aliases: ['galla milan', 'galla', 'cash count', 'गल्ला मिलान', 'ಗಲ್ಲಾ ಮಿಲನ', 'गल्ला'],
     functionalKeywords: ['galla', 'cash count', 'chillar', 'notes count'],
     voiceHints: { en: 'say: galla gino', hi: 'बोलो: गल्ला गिनो', hinglish: 'bolo: galla gino' },
@@ -296,8 +296,8 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     id: 'baat-pakki',
     route: '/baat-pakki',
-    labels: { en: 'Baat Pakki', hi: 'बात पक्की', kn: 'ಮಾತು ಪಕ್ಕಾ', mr: 'बात पक्की' },
-    aliases: ['baat pakki', 'sauda', 'deal', 'बात पक्की', 'ಮಾತು ಪಕ್ಕಾ'],
+    labels: { en: 'Deal Confirm', hi: 'बात पक्की', kn: 'ಮಾತು ಪಕ್ಕಾ', mr: 'बात पक्की' },
+    aliases: ['baat pakki', 'deal confirm', 'confirm deal', 'sauda', 'deal', 'बात पक्की', 'ಮಾತು ಪಕ್ಕಾ'],
     functionalKeywords: ['sauda', 'haggle', 'mol bhav', 'deal'],
     voiceHints: { en: 'say: listen to the deal', hi: 'बोलो: सौदा सुनो', hinglish: 'bolo: sauda suno' },
     description: 'Listens to a haggle; code works out the final terms and asks what is unclear; your "haan" makes the order.',

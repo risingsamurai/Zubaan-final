@@ -25,7 +25,7 @@ export const Saakh: React.FC<{
   const wa = share ? `https://wa.me/?text=${encodeURIComponent(`${T('title')}: ${share.url}`)}` : '';
   return (
     <div className="zb-page" data-testid="saakh-screen">
-      <div className="print:hidden"><PageHead title="Saakh" sub={tx("Bank ya udhaar dene wale ko dikhane layak dukaan ka record; sirf jod, koi naam ya phone nahi.")} /></div>
+      <div className="print:hidden"><PageHead title={tx('Saakh')} sub={tx("Bank ya udhaar dene wale ko dikhane layak dukaan ka record; sirf jod, koi naam ya phone nahi.")} /></div>
       {report && <div className="print:hidden"><Metrics testid="saakh-metrics" items={[
         { label: tx("Kul aay"), value: rupees(report.income_total), tone: "ok" },
         { label: tx("Kul order"), value: report.orders },

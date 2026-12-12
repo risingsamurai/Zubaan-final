@@ -170,7 +170,7 @@ export function detectPanchCommand(text: string): PanchCommand | null {
   const t = clean(text);
   if (!t) return null;
   const open = t.match(/^(?:(.+?)\s+(?:ke|ka|ki)\s+(?:liye\s+|order\s+(?:pe|par)\s+|maamle\s+(?:mein|me)\s+|jhagde\s+(?:mein|me)\s+)?)?(?:panch\s+(?:ko\s+)?bulao|panch\s+bulaiye|panchayat\s+karo)$/)
-    || t.match(/^(?:call the panch|panch please|mediate)(?:\s+for\s+(.+))?$/) || t.match(/^(?:(.+?)\s+)?(?:पंच बुलाओ|पंच को बुलाओ|ಪಂಚ್ ಕರೆಯಿರಿ|ಪಂಚ ಕರೆಯಿರಿ|पंच बोलवा)$/);
+    || t.match(/^(?:call the panch|panch please|mediate|call the mediator|open mediator|mediator please)(?:\s+for\s+(.+))?$/) || t.match(/^(?:(.+?)\s+)?(?:पंच बुलाओ|पंच को बुलाओ|ಪಂಚ್ ಕರೆಯಿರಿ|ಪಂಚ ಕರೆಯಿರಿ|पंच बोलवा)$/);
   if (open) return { kind: 'open', name: open[1] ? open[1].replace(/^(?:the|order)\s+/, '').trim() || null : null };
   if (/^(panch band karo|panch band|panch khatam|panch khatam karo|close panch|stop panch|पंच बंद करो|ಪಂಚ್ ನಿಲ್ಲಿಸಿ|पंच बंद करा)$/.test(t)) return { kind: 'close' };
   if (/^(clip sunao|record sunao|awaaz sunao|recording sunao|play clip|play the clip|क्लिप सुनाओ|ಕ್ಲಿಪ್ ಕೇಳಿಸಿ|क्लिप ऐकवा)$/.test(t)) return { kind: 'play' };

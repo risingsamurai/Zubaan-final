@@ -211,7 +211,7 @@ export const BaatPakki: React.FC<{ language: string }> = ({ language }) => {
 
   return (
     <div className="zb-page" data-testid="deal" data-stage={stage}>
-      <PageHead title="Baat Pakki" sub={tx('Grahak se baat suno; code daam, advance aur tareekh nikaalta hai, aapki haan ke baad order banta hai.')} actions={<>
+      <PageHead title={tx('Baat Pakki')} sub={tx('Grahak se baat suno; code daam, advance aur tareekh nikaalta hai, aapki haan ke baad order banta hai.')} actions={<>
         {stage !== 'listening' && <button type="button" data-voice="deal-start" className={`${btn} zb-btn-primary`} onClick={() => tap('sauda suno')}>{tx('Sauda suno')}</button>}
         {stage === 'listening' && <button type="button" data-voice="deal-end" className={btn} onClick={() => tap('sauda khatam')}>{tx('Sauda khatam')}</button>}
         {(stage === 'listening' || stage === 'asking' || stage === 'card') && <button type="button" data-voice="deal-cancel" className={btn} onClick={() => tap('ruko')}>{tx('Ruko')}</button>}

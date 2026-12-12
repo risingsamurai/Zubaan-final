@@ -52,7 +52,7 @@ const T: Record<GallaLang, Record<GallaKey, string>> = {
     UNRECORDED_EXPENSE: 'An expense of {amount} may not have been written down.', UNRECORDED_RECEIPT: 'A payment of {amount} may not have been written down.',
     UNRECORDED_RECEIPT_who: '{who} owed {amount}; they may have paid and it was not written.',
     PAIRS_short: "{who}'s payments add up to {amount}; both may have been UPI.", PAIRS_extra: "{who}'s payments add up to {amount}; both may have been cash.",
-    title: 'Galla Milan', counted: 'Counted', expected: 'Expected', gap: 'Difference', opening: 'Morning float', receipts: 'Received today',
+    title: 'Cash Count', counted: 'Counted', expected: 'Expected', gap: 'Difference', opening: 'Morning float', receipts: 'Received today',
     expenses: 'Expenses', withdrawals: 'Taken out', notCountedToday: 'Galla not counted today', hisaabRow: 'Galla: counted {counted}, expected {expected}, difference {gap}',
     offline: 'The count runs on the phone; no AI needed.',
   },

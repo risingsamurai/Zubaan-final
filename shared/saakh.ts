@@ -48,7 +48,7 @@ const OPEN = [
   /\bsaakh(?: report)?(?: banao| dikhao| kholo)?$/, /\bsaakh\b.*\b(?:banao|dikhao|kholo|report)\b/, /^saakh$/,
   /\bmera (?:record|business record) banao\b/, /\bmeri saakh\b/,
   /मेरा रिकॉर्ड बनाओ/, /लोन के लिए .*रिकॉर्ड/, /साख(?: रिपोर्ट)?/,
-  /\b(?:make|build|show) (?:my )?(?:loan|business) record\b/, /\bloan record\b/, /\bsaakh report\b/,
+  /\b(?:make|build|show) (?:my )?(?:loan|business) record\b/, /\bloan record\b/, /\bsaakh report\b/, /\b(?:open |show )?(?:the |my )?(?:shop )?credit report\b/,
   /ನನ್ನ ದಾಖಲೆ (?:ಮಾಡಿ|ತೋರಿಸಿ)/, /ಸಾಲಕ್ಕಾಗಿ .*ದಾಖಲೆ/, /ಸಾಖ್/,
   /माझा रेकॉर्ड (?:बनवा|दाखवा)/, /कर्जासाठी .*रेकॉर्ड/, /साख अहवाल/,
 ];
