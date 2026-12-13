@@ -94,8 +94,8 @@ describe('scan-to-confirm QR', () => {
     expect(r.spoken_reply).toBe('Here is the QR. Ask the customer to scan it and say yes on their phone.');
     expect((db.prepare('SELECT COUNT(*) n FROM guest_tokens').get() as { n: number }).n).toBe(before);
   });
-  it('"QR dikhao" is answered at once by code (no model), in Hindi', async () => {
-    const r = await req('POST', '/api/brain/plan', 'localhost', { text: 'QR dikhao', owner_id: O, mode: 'classic', context: { selected_commitment_id: cid } });
+  it('"QR dikhao" is answered at once by code (no model), in the app language (Hindi here)', async () => {
+    const r = await req('POST', '/api/brain/plan', 'localhost', { text: 'QR dikhao', owner_id: O, mode: 'classic', context: { selected_commitment_id: cid, language: 'hi-IN' } });
     expect(r.body.telemetry.provider).toBe('fast_path');
     expect(r.body.execution.results[0].result_data.client_action).toBe('qr_show');
     expect(r.body.execution.results[0].spoken_reply).toMatch(/^Yeh raha QR/);

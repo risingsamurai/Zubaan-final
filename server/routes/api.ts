@@ -2036,7 +2036,7 @@ apiRouter.post('/brain/plan', async (req, res) => {
 
   // 1b. "What are the updates?" in hi/en/kn/ta: answered by code at once (no model, no network), in every brain mode.
   if (isShowQrCommand(text)) {
-    const plan = { language: /[\u0900-\u097F\u0C80-\u0CFF]|dikha|kholo/i.test(text) ? 'hi' : 'en', steps: [{ tool: 'show_qr', args: {} }], needs_clarification: null, reply_hint: '' } as any;
+    const plan = { language: String(context?.language || getOwnerSetting('app_language') || 'en-IN').toLowerCase().startsWith('en') ? 'en' : 'hi', steps: [{ tool: 'show_qr', args: {} }], needs_clarification: null, reply_hint: '' } as any;
     const execution = executePlan(plan, text, ownerId, { language: plan.language, selectedCommitmentId: context?.selected_commitment_id ?? null });
     return res.json({ mode: 'ai', plan, execution, telemetry: { provider: 'fast_path', model: 'local-rule', latency_ms: 1, fallback: false } });
   }
@@ -2045,7 +2045,8 @@ apiRouter.post('/brain/plan', async (req, res) => {
     const acc = parseAccessCommand(text);
     const cmd = acc ? null : newFeatureCommand(text);
     if (acc || cmd) {
-      const en = !/[ऀ-ॿಀ-೿]/.test(text) && !/\b(karo|kholo|dikhao|chalu|band|banao|batao|kitna|hai|ka|ki|ke|diye|wapas|kaunsa|yeh)\b/i.test(text);
+      // ONE app language: her reply follows the app language (from the page, else the saved setting), not the words' look
+      const en = String(context?.language || getOwnerSetting('app_language') || 'en-IN').toLowerCase().startsWith('en');
       const step = acc ? { tool: 'access_mode', args: { mode: acc.mode, on: acc.on } }
         : cmd === 'access_open' ? { tool: 'access_mode', args: { mode: 'menu' } }
         : cmd === 'design_lock' ? { tool: 'design_lock', args: { design: text, customer: designSendParts(text).customer ?? undefined } }
