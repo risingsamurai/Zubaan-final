@@ -6,7 +6,7 @@ import { PageHead, Empty } from '../ui/Page';
 import { Icon } from '../ui/Icon';
 import { PictureBillView } from '../ui/PictureBillView';
 import { useDataChanged } from '../voice/dataChanged.js';
-import { pick } from '../voice/accessState';
+import { pick, stopDeviceVoice } from '../voice/accessState';
 
 export const PICTURE_BILL_EVENT = 'zubaan:picture-bill';
 export const pictureBillInbox: { pick: { commitment_id?: number | null; customer_lang?: string | null } | null } = { pick: null };
@@ -59,7 +59,7 @@ export const PictureBill: React.FC = () => {
       />
       <div className="dlk-langs pb-langs" role="group" aria-label={pick('Language of the bill', 'Bill ki bhasha')}>
         {LANGS.map(([l, name]) => <button key={l} type="button" data-voice={`pb-lang-${l}`} data-testid={`pb-lang-${l}`} aria-pressed={lang === l} className={`dlk-lang ${lang === l ? 'dlk-lang-on' : ''}`} onClick={() => setLang(l)}>{name}</button>)}
-        <button type="button" data-voice="pb-stop" className="dlk-lang" onClick={() => window.speechSynthesis?.cancel()}>{pick('Stop', 'Roko')}</button>
+        <button type="button" data-voice="pb-stop" className="dlk-lang" onClick={() => stopDeviceVoice()}>{pick('Stop', 'Roko')}</button>
       </div>
       {bill ? (
         <>

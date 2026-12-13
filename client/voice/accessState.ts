@@ -13,7 +13,9 @@ function read(): AccessState {
   try {
     const j = JSON.parse(localStorage.getItem(KEY) || '{}');
     const s = { ...OFF };
-    for (const m of ACCESS_MODES) s[m] = j?.[m] === true;
+    // one mode at a time: an old saved state with several on keeps only the first
+    const first = ACCESS_MODES.find((m) => j?.[m] === true);
+    if (first) s[first] = true;
     return s;
   } catch { return { ...OFF }; }
 }
@@ -22,8 +24,9 @@ let state: AccessState = typeof window !== 'undefined' ? read() : { ...OFF };
 export function getAccess(): AccessState { return state; }
 export function setAccess(mode: AccessMode, on: boolean) {
   if (state[mode] === on) { window.dispatchEvent(new CustomEvent(ACCESS_EVENT, { detail: { mode, on, state } })); return; }
-  state = { ...state, [mode]: on };
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: the mode still works this session */ }
+  // the modes are mutually exclusive: turning one on turns every other off; turning one off removes it and its saved setting
+  state = on ? { ...OFF, [mode]: true } : { ...state, [mode]: false };
+  try { if (ACCESS_MODES.some((m) => state[m])) localStorage.setItem(KEY, JSON.stringify(state)); else localStorage.removeItem(KEY); } catch { /* private mode: the mode still works this session */ }
   document.documentElement.dataset.access = ACCESS_MODES.filter((m) => state[m]).join(' ');
   window.dispatchEvent(new CustomEvent(ACCESS_EVENT, { detail: { mode, on, state } }));
 }
@@ -43,8 +46,22 @@ export function useAccess(): AccessState {
 export const pick = (en: string, hi: string) => (getUiLang() === 'hi' ? hi : en);
 export const appLang2 = (): 'en' | 'hi' => (getUiLang() === 'hi' ? 'hi' : 'en');
 
-/** The device voice (speechSynthesis) in a given language: short lines for Blindfold, Sign Speak and the customer. */
+/** gemini_only: ONE voice. The app registers the Gemini voice here; deviceSay then never uses speechSynthesis. */
+let geminiVoice: ((text: string) => Promise<void>) | null = null;
+let geminiOnlyMode = false;
+export function setGeminiVoice(on: boolean, say: ((text: string) => Promise<void>) | null) { geminiOnlyMode = on; geminiVoice = on ? say : null; }
+export function isGeminiOnlyVoice() { return geminiOnlyMode || (typeof window !== 'undefined' && (window as any).__zubaanVoiceMode === 'gemini_only'); }
+/** Stop whatever the in-page voice is saying (the browser voice is never used in gemini_only). */
+export function stopDeviceVoice() { try { if (!isGeminiOnlyVoice()) window.speechSynthesis?.cancel(); } catch { /* */ } }
+
+/** A short line for Blindfold, Sign Speak, Deaf Mode and the like. gemini_only: said by the Gemini voice (or only shown
+ *  as text when she is not connected), never the browser voice. Otherwise the device voice in the given language. */
 export function deviceSay(text: string, bcp47: string, opts: { rate?: number; interrupt?: boolean } = {}): Promise<void> {
+  if (text && isGeminiOnlyVoice()) {
+    if (geminiVoice) return geminiVoice(text).catch(() => {}); // the speaker shows the caption itself
+    window.dispatchEvent(new CustomEvent('zubaan:caption', { detail: { who: 'zubaan', text } }));
+    return Promise.resolve();
+  }
   return new Promise((resolve) => {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (!synth || !text) { resolve(); return; }

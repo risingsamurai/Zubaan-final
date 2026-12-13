@@ -1,6 +1,7 @@
 import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
+import { setGeminiVoice } from '../voice/accessState';
 import { linkCardText, linkBaseKind, linkBaseNote } from '@zubaan/shared';
 import { TranscriptStrip } from '../ui/TranscriptStrip';
 import type { SessionState, Language, RouterResult, PartialDraftResult } from '@zubaan/shared';
@@ -611,6 +612,8 @@ export const App: React.FC = () => {
     const on = voiceMode === 'gemini_only';
     geminiOnlyRef.current = on;
     (window as any).__zubaanVoiceMode = voiceMode;
+    // one voice: every feature's short lines (Deaf, Blindfold, Sign Speak, Picture Bill …) go to the Gemini voice
+    setGeminiVoice(on, on ? (text) => speakerRef.current?.speak(text) ?? Promise.resolve() : null);
     recognizerRef.current?.setGeminiOnly(on, on ? { input: cmdLangsRef.current.input, reply: cmdLangsRef.current.reply, hooks: commandHooksRef.current } : null);
     speakerRef.current?.setGeminiOnly(on, (text, reason) => {
       // Gemini could not say the line right (twice) or is not connected: the line stays on screen, never the browser voice
