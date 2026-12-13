@@ -8,7 +8,7 @@ import {
 } from '@zubaan/shared';
 import { db } from './db.js';
 import { createProposal } from './assistant.js';
-import { publicBaseUrl } from './whatsapp.js';
+import { phoneBaseUrl } from './whatsapp.js';
 
 export class WorkerError extends Error {
   constructor(public status: number, public code: string, message: string, public extra: Record<string, unknown> = {}) { super(message); }
@@ -194,7 +194,7 @@ export function workerLink(owner: number, a: any, appLang: unknown) {
   const w = a?.worker_id ? (db.prepare('SELECT id, name, phone, language, active FROM workers WHERE id = ? AND owner_id = ?').get(Number(a.worker_id), owner) as WorkerRow | undefined) ?? null : needWorker(owner, a?.worker, l);
   if (!w) throw new WorkerError(404, 'WORKER_NOT_FOUND', 'Worker not found.');
   const wk = weekOf(a?.from ? String(a.from) : todayIst());
-  const base = publicBaseUrl();
+  const base = phoneBaseUrl(); // worker links too: the share tunnel, else the Wi-Fi IP
   if (!base) throw new WorkerError(409, 'WORKER_NO_PUBLIC_URL', wageText(l, 'noLink'));
   const token = crypto.randomBytes(12).toString('base64url');
   db.prepare("INSERT INTO worker_confirmations (owner_id, worker_id, period_from, period_to, token, status, created_at) VALUES (?,?,?,?,?,'pending',?)").run(owner, w.id, wk.from, wk.to, token, now());

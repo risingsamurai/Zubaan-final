@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { parseDesignWords, cleanDesign, designCanonical, designLines, designLine, type DesignSpec, type DesignLang } from '@zubaan/shared';
 import { db } from './db.js';
 import { createProposal } from './assistant.js';
-import { publicBaseUrl } from './whatsapp.js';
+import { publicBaseUrl, phoneBaseUrl } from './whatsapp.js';
 
 export class DesignError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
@@ -88,7 +88,7 @@ function phoneOf(customerId: number | null): string | null {
 export function linkFor(owner: number, id: number, appLang: unknown = 'hi') {
   const row = db.prepare('SELECT * FROM design_locks WHERE id = ? AND owner_id = ?').get(id, owner) as any;
   if (!row) throw new DesignError(404, 'DESIGN_NOT_FOUND', 'Design not found.');
-  const base = publicBaseUrl();
+  const base = phoneBaseUrl(); // the share tunnel, else the laptop's Wi-Fi IP; never localhost
   const link = base ? `${base}/d/${row.token}` : null;
   const order = row.commitment_id ? findOrder(owner, null, row.commitment_id) : null;
   const phone = phoneOf(order?.customer_id ?? null);
@@ -99,7 +99,7 @@ export function linkFor(owner: number, id: number, appLang: unknown = 'hi') {
 
 export function listDesignLocks(owner: number) {
   const rows = db.prepare('SELECT * FROM design_locks WHERE owner_id = ? ORDER BY id DESC LIMIT 50').all(owner) as any[];
-  const base = publicBaseUrl();
+  const base = phoneBaseUrl();
   return {
     items: rows.map((r) => ({ id: r.id, customer_name: r.customer_name, commitment_id: r.commitment_id, status: r.status, spec: cleanDesign(JSON.parse(r.spec_json)), spec_hash: r.spec_hash, approval_hash: r.approval_hash, customer_note: r.customer_note, created_at: r.created_at, decided_at: r.decided_at, link: base ? `${base}/d/${r.token}` : null })),
     draft: drafts.get(owner) ?? null,

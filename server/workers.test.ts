@@ -91,11 +91,11 @@ describe('Worker Wages', () => {
     expect(n('SELECT COUNT(*) n FROM work_entries')).toBe(before + 1); // nothing edited, one new row
     expect(n('SELECT SUM(amount) n FROM work_entries')).toBe(850);
   });
-  it('no PUBLIC_BASE_URL → no link (never a localhost link)', async () => {
-    process.env.PUBLIC_BASE_URL = 'http://localhost:4000';
+  it('no share address and no Wi-Fi address → no link (never a localhost link)', async () => {
+    process.env.PUBLIC_BASE_URL = 'http://localhost:4000'; process.env.ZUBAAN_LAN_LINKS = '0';
     const k = await post('/workers/link', { worker: 'Ramesh', app_lang: 'en' });
     expect(k.status).toBe(409);
-    process.env.PUBLIC_BASE_URL = 'https://shop.example';
+    process.env.PUBLIC_BASE_URL = 'https://shop.example'; delete process.env.ZUBAAN_LAN_LINKS;
   });
   it('Live tools: owed is read by code; log_work proposes; no audio anywhere', async () => {
     const r = await executePlan({ steps: [{ tool: 'worker_owed', args: { worker: 'Ramesh' } }], language: 'en' } as any, 'what do I owe Ramesh this week', 1) as any;

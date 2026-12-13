@@ -208,22 +208,20 @@ export const App: React.FC = () => {
   const bypassLiveBranchRef = useRef(false);
   const readbackKeyRef = useRef('');
   // WhatsApp by voice: the prepared message waiting for the owner's yes (opened only after it; never sent by the app)
-  type WaOffer = { name: string; message: string; wa_url: string; app_url: string; phone: string | null; link_problem: string | null; at: number; opened?: 'new-tab' | 'blocked' | 'tapped' | null };
+  type WaOffer = { name: string; message: string; wa_url: string; app_url: string; phone: string | null; link_problem: string | null; at: number; opened?: 'ready' | 'tapped' | null };
   const waOfferRef = useRef<WaOffer | null>(null);
   const [waOffer, setWaOfferState] = useState<WaOffer | null>(null);
   const setWaOffer = (o: WaOffer | null) => { waOfferRef.current = o && !o.opened ? o : null; setWaOfferState(o); };
-  /** Try a new tab (needs the browser to allow pop-ups); when blocked the card's button pulses for one tap. */
-  const openWhatsAppNow = (o: WaOffer): 'new-tab' | 'blocked' => {
-    let how: 'new-tab' | 'blocked' = 'blocked';
-    try { const w = window.open(o.wa_url, '_blank'); if (w) { try { w.opener = null; } catch { /* cross-origin */ } how = 'new-tab'; } } catch { /* blocked */ }
-    (window as any).__zubaanWaOpen = [...((window as any).__zubaanWaOpen || []), how];
-    setWaOffer({ ...o, opened: how });
-    return how;
+  /** After the owner's yes: the Open WhatsApp button (a real link, opened by the owner's own tap, so Chrome never
+   *  blocks it) is shown ready and highlighted. Nothing opens or sends by itself; the owner presses send. */
+  const openWhatsAppNow = (o: WaOffer): 'ready' => {
+    (window as any).__zubaanWaOpen = [...((window as any).__zubaanWaOpen || []), 'ready'];
+    setWaOffer({ ...o, opened: 'ready' });
+    return 'ready';
   };
-  const waLine = (key: 'open' | 'blocked' | 'no' | 'ask', name: string): string => {
+  const waLine = (key: 'open' | 'no' | 'ask', name: string): string => {
     const en = String(languageRef.current).startsWith('en');
-    if (key === 'open') return en ? 'WhatsApp is open; press send.' : 'WhatsApp khul gaya; send dabaiye.';
-    if (key === 'blocked') return en ? 'The browser stopped the pop-up. Tap Open WhatsApp once, then press send.' : 'Browser ne pop-up rok diya. Open WhatsApp ek baar dabaiye, phir send.';
+    if (key === 'open') return en ? 'Tap Open WhatsApp, then press send.' : 'Open WhatsApp dabaiye, phir send dabaiye.';
     if (key === 'no') return en ? 'Okay, WhatsApp not opened.' : 'Theek hai, WhatsApp nahi khola.';
     return en ? `Shall I open WhatsApp for ${name}? Say yes or no.` : `${name} ke liye WhatsApp kholoon? Haan ya nahi boliye.`;
   };
@@ -1457,7 +1455,7 @@ export const App: React.FC = () => {
             // the WhatsApp question: the same code gate as a write (the owner's own yes words, within 30 s of asking)
             const d = decideLiveOwnerReply({ intent: String(call.args?.intent || 'unclear'), pending: true, readbackSpokenAt: wa.at, reply: String(call.args?.reply || latest), latestTranscript: latest });
             emitCommandEvent({ type: 'owner-decision', action: d.action, reason: (d as any).reason });
-            if (d.action === 'confirm') { const how = openWhatsAppNow(wa); result = { ok: true, say: waLine(how === 'new-tab' ? 'open' : 'blocked', wa.name), data: { whatsapp: how, sent: false } }; }
+            if (d.action === 'confirm') { const how = openWhatsAppNow(wa); result = { ok: true, say: waLine('open', wa.name), data: { whatsapp: how, sent: false } }; }
             else if (d.action === 'reject') { setWaOffer(null); result = { ok: true, say: waLine('no', wa.name), data: { whatsapp: 'cancelled' } }; }
             else if (d.action === 'ignore') result = { ok: true, say: '', data: { whatsapp: 'waiting' } };
             else { setWaOffer({ ...wa, at: Date.now() }); result = { ok: true, say: waLine('ask', wa.name), data: { whatsapp: 'asked_again' } }; }
@@ -2248,8 +2246,7 @@ export const App: React.FC = () => {
       const targetWa = lastCreatedSendLink?.waLink;
       if (targetWa) {
         try {
-          window.open(targetWa, '_blank', 'noopener,noreferrer');
-          setLinkStatusSent(true);
+          // no window.open from a spoken line (Chrome blocks it): the card's Open WhatsApp link is pressed by the owner
           setPillCaption(t(language).sendPrompt);
           await speakAndResume(t(language).sendPrompt);
         } catch {
@@ -3120,11 +3117,11 @@ export const App: React.FC = () => {
           {!waOffer.phone && <p className="mt-2 text-xs text-amber-300">{String(language).startsWith('en') ? 'No number on file: choose the customer inside WhatsApp, or say the number to save it.' : 'नंबर सेव नहीं है: WhatsApp में ग्राहक चुनें, या नंबर बोलकर सेव करें।'}</p>}
           {waOffer.link_problem && <p className="mt-1 text-xs text-amber-300">{String(language).startsWith('en') ? 'Link not added: this server has no public address (set PUBLIC_BASE_URL).' : 'लिंक नहीं जुड़ा: इस सर्वर का कोई सार्वजनिक पता नहीं है (PUBLIC_BASE_URL)।'}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <a href={waOffer.wa_url} target="_blank" rel="noreferrer" data-voice="wa-open" data-tap-here={waOffer.opened === 'blocked' ? '1' : undefined}
+            <a href={waOffer.wa_url} target="_blank" rel="noreferrer" data-voice="wa-open" data-tap-here={waOffer.opened === 'ready' ? '1' : undefined}
               onClick={() => { (window as any).__zubaanWaOpen = [...((window as any).__zubaanWaOpen || []), 'tapped']; setWaOffer({ ...waOffer, opened: 'tapped' }); }}
               className="rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500">{String(language).startsWith('en') ? 'Open WhatsApp' : 'WhatsApp खोलें'}</a>
             <a href={waOffer.app_url} data-voice="wa-app" className="rounded border border-white/15 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/5">{String(language).startsWith('en') ? 'WhatsApp app' : 'WhatsApp ऐप'}</a>
-            {waOffer.opened && <span className="text-xs text-emerald-200" data-testid="wa-status">{String(language).startsWith('en') ? (waOffer.opened === 'blocked' ? 'Pop-up blocked: tap Open WhatsApp' : 'Opened. Press send in WhatsApp.') : (waOffer.opened === 'blocked' ? 'पॉप-अप रुका: WhatsApp खोलें दबाएँ' : 'खुल गया। WhatsApp में भेजें दबाएँ।')}</span>}
+            {waOffer.opened && <span className="text-xs text-emerald-200" data-testid="wa-status">{String(language).startsWith('en') ? (waOffer.opened === 'ready' ? 'Tap Open WhatsApp, then press send.' : 'Opened. Press send in WhatsApp.') : (waOffer.opened === 'ready' ? 'WhatsApp खोलें दबाइए, फिर भेजें।' : 'खुल गया। WhatsApp में भेजें दबाएँ।')}</span>}
           </div>
         </div>
       )}

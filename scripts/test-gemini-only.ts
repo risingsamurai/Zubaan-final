@@ -263,7 +263,7 @@ async function main() {
     owner('haan');
     const wa2 = call('report_owner_reply', { intent: 'yes', reply: 'haan' });
     const rwa2 = await waitResp(wa2);
-    check('yes → WhatsApp is opened (pop-up blocked here) and the button pulses for one tap', (await waCalls()) === 1 && rwa2?.response?.data?.whatsapp === 'blocked' && /Open WhatsApp/.test(String(rwa2?.response?.say)) && (await page.locator('[data-voice="wa-open"][data-tap-here="1"]').count()) === 1, JSON.stringify(rwa2?.response));
+    check('yes → the Open WhatsApp link is ready and pulses for the owner\'s tap (no pop-up for Chrome to block)', (await waCalls()) === 0 && rwa2?.response?.data?.whatsapp === 'ready' && /Open WhatsApp/.test(String(rwa2?.response?.say)) && (await page.locator('[data-voice="wa-open"][data-tap-here="1"]').count()) === 1, JSON.stringify(rwa2?.response));
     check('nothing claims it was sent', rwa2?.response?.data?.sent === false && !/bhej diya|sent\b/i.test(String(rwa2?.response?.say)));
     turnEnd(); await sleep(300);
     await page.evaluate('window.__waAllow = true');
@@ -272,14 +272,14 @@ async function main() {
     owner('haan bhejo');
     const wa4 = call('report_owner_reply', { intent: 'yes', reply: 'haan bhejo' });
     const rwa4 = await waitResp(wa4);
-    check('pop-ups allowed → opened in a new tab, she says press send', rwa4?.response?.data?.whatsapp === 'new-tab' && /send/i.test(String(rwa4?.response?.say)) && (await waCalls()) === 2, JSON.stringify(rwa4?.response));
+    check('the Open WhatsApp button is a real wa.me link opened by the tap itself; she says press send', rwa4?.response?.data?.whatsapp === 'ready' && /send/i.test(String(rwa4?.response?.say)) && (await waCalls()) === 0 && /^https:\/\/wa\.me\//.test(String(await page.locator('[data-voice="wa-open"]').first().getAttribute('href'))) && (await page.locator('[data-voice="wa-open"]').first().getAttribute('target')) === '_blank', JSON.stringify(rwa4?.response));
     turnEnd(); await sleep(300);
     owner('Ravi ko WhatsApp karo');
     const wa5 = call('send_to_customer', { customer_name: 'Ravi' }); await waitResp(wa5); turnEnd(); await sleep(300);
     owner('nahi');
     const wa6 = call('report_owner_reply', { intent: 'no', reply: 'nahi' });
     const rwa6 = await waitResp(wa6);
-    check('no → not opened, preview closed', rwa6?.response?.data?.whatsapp === 'cancelled' && (await waCalls()) === 2 && (await page.locator('[data-testid="wa-preview"]').count()) === 0, JSON.stringify(rwa6?.response));
+    check('no → not opened, preview closed', rwa6?.response?.data?.whatsapp === 'cancelled' && (await waCalls()) === 0 && (await page.locator('[data-testid="wa-preview"]').count()) === 0, JSON.stringify(rwa6?.response));
     turnEnd(); await sleep(300);
     owner('Ravi ka number pata nahi');
     const p0 = call('customer_save_phone', { customer_name: 'Ravi', phone: '9999999999' });
