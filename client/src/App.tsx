@@ -2,7 +2,7 @@ import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
 import { setGeminiVoice } from '../voice/accessState';
-import { linkCardText, linkBaseKind, linkBaseNote } from '@zubaan/shared';
+import { linkCardText, linkBaseKind, linkBaseNote, isGoHome } from '@zubaan/shared';
 import { TranscriptStrip } from '../ui/TranscriptStrip';
 import type { SessionState, Language, RouterResult, PartialDraftResult } from '@zubaan/shared';
 import {
@@ -188,6 +188,10 @@ export const App: React.FC = () => {
   // ZUBAAN_VOICE_MODE from the server (GET /api/config); the browser cannot change it.
   const [voiceMode, setVoiceMode] = useState<'gemini_only' | 'hybrid' | null>(null);
   const geminiOnlyRef = useRef(false);
+  // "go home": the code path (fast) and Gemini's nav_home both use goHomeRef; leaveAskAtRef: "Leave the unsaved order?" is waiting
+  const goHomeRef = useRef<() => Promise<CommandToolResult>>(async () => ({ ok: false, say: '' }));
+  const leaveReplyRef = useRef<(said: string) => Promise<CommandToolResult>>(async () => ({ ok: false, say: '' }));
+  const leaveAskAtRef = useRef(0);
   const ownerFinalAtRef = useRef(0); // when the owner's last turn ended (Live), for the latency panel; -1: this turn already counted
   // The voice pill never covers a control: every page keeps --pill-space free at the bottom, measured from the real dock
   // (pill + caption + its gap to the edge + a margin), so Haan / Nahi and any last row stay clickable above it.
@@ -372,6 +376,10 @@ export const App: React.FC = () => {
     // Panch and the counter interpreter hear both sides: Gemini's own replies and tools pause until they close (their lines are still spoken)
     isPaused: () => panchController.active() || interpreterController.active(),
     onToolCall: async (call, heard) => {
+      // go home from anywhere (out of /command too); while "Leave the unsaved order?" waits, her yes/no answers THAT
+      // question (never the order's own haan gate)
+      if (call.name === 'nav_home') return goHomeRef.current();
+      if (call.name === 'report_owner_reply' && leaveAskAtRef.current) return leaveReplyRef.current(String(call.args?.reply || heard || liveHeardRef.current || ''));
       const r = await runCommandToolRef.current(call, heard);
       // latency panel: one "action" sample per owner turn, from the end of the owner's words to the first tool done
       if (r?.ok && ownerFinalAtRef.current > 0 && Date.now() - ownerFinalAtRef.current < 30000) { voiceBus.emit('voice.action_done', { intent: `live.${call.name}`, latencyMs: Date.now() - ownerFinalAtRef.current }); ownerFinalAtRef.current = -1; /* this turn is counted */ }
@@ -1736,6 +1744,9 @@ export const App: React.FC = () => {
       const ear = recognizerRef.current;
       if (!said) return;
       if (!fromLive) ownerFinalAtRef.current = Date.now(); // a typed line ends now (latency panel)
+      // "go home" (fast path, by code): the home page from any screen; the unsaved-order question's answer
+      if (leaveAskAtRef.current && isExactConfirmPhrase(said)) { const r = await leaveReplyRef.current(said); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
+      if (isGoHome(said)) { speakerRef.current?.stop?.(); const r = await goHomeRef.current(); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
       if (fromLive && /^(bas[,\s]*)?(band karo|session band karo|stop listening|mic band karo|बंद करो|बस बंद करो)[.!।\s]*$/i.test(said)) {
         if (sessionActiveRef.current) void toggleSessionRef.current();
         return;
@@ -1807,6 +1818,9 @@ export const App: React.FC = () => {
       setTimeout(() => setNoVoiceBanner(null), 6000);
       return;
     }
+    // "go home" in the other voice modes too (the same code path)
+    if (leaveAskAtRef.current && isExactConfirmPhrase(text)) { const r = await leaveReplyRef.current(text); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
+    if (isGoHome(text)) { const r = await goHomeRef.current(); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
     // ── Zubaan Command: "command kholo" from anywhere; inside it, natural replies to a pending write are labelled by
     //    the restricted classifier and then the plain "haan"/"nahi"/correction continues down the EXISTING flow. ──
     if (!commandOpenRef.current && COMMAND_OPEN.test(text.trim().replace(/[.!?]/g, ''))) {
@@ -2627,6 +2641,32 @@ export const App: React.FC = () => {
     return { ok: true, say: d.reason === 'too_late' ? `${pendingProposal.readback_text || ''} ${again}`.trim() : again, data: { saved: false, reason: d.reason, readback_spoken: readbackSpokenAtRef.current != null } };
   };
   applyOwnerDecisionRef.current = applyOwnerDecision;
+  // ── "go home": always the home page (/), out of the Command Center too; the voice session stays connected ──
+  const goHomeNow = () => {
+    if (commandOpenRef.current) exitCommand();
+    navigateTo('home');
+    try { if (window.location.pathname !== '/') window.history.pushState({}, '', '/'); } catch { /* */ }
+  };
+  goHomeRef.current = async () => {
+    const en = String(languageRef.current).startsWith('en');
+    if (pendingProposalRef.current) {
+      // never saved or dropped silently: ask first
+      leaveAskAtRef.current = Date.now();
+      const line = en ? 'You have an unsaved order. Leave it?' : 'Order abhi save nahi hua. Chhod dein?';
+      setPillCaption(line);
+      return { ok: true, say: line, data: { asked: 'leave_unsaved' } };
+    }
+    goHomeNow();
+    return { ok: true, say: '', data: { home: true } };
+  };
+  leaveReplyRef.current = async (said: string) => {
+    const en = String(languageRef.current).startsWith('en');
+    const intent = isExactConfirmPhrase(said) ? classifyReplyOffline(said).intent : 'unclear';
+    if (Date.now() - leaveAskAtRef.current > 30000) { leaveAskAtRef.current = 0; return { ok: true, say: '' }; }
+    if (intent === 'yes') { leaveAskAtRef.current = 0; const line = pendingProposalRef.current ? await rejectPendingQuiet() : ''; goHomeNow(); return { ok: true, say: line || (en ? 'Not saved.' : 'Save nahi kiya.'), data: { home: true, saved: false } }; }
+    if (intent === 'no') { leaveAskAtRef.current = 0; return { ok: true, say: en ? 'Okay, staying here.' : 'Theek hai, yahin hain.', data: { home: false } }; }
+    return { ok: true, say: en ? 'You have an unsaved order. Leave it? Say yes or no.' : 'Order save nahi hua. Chhod dein? Haan ya nahi.', data: { asked: 'leave_unsaved' } };
+  };
   const rejectProposal = async () => {
     if (!pendingProposal) return;
     try {

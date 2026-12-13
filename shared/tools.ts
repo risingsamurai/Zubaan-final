@@ -89,7 +89,7 @@ export const CORE_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'nav_home',
-    description: 'Navigate to the main home screen.',
+    description: 'Go to the home page (/) from any screen, also out of the Command Center ("go home", "home par jao", "ghar jao", "main page"). [runs now]',
     kind: 'navigate',
     consequential: false,
     parameters: {

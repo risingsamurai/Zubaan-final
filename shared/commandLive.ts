@@ -124,7 +124,7 @@ export function parseLanguageSwitch(text: string): LangSwitch | null {
 // ── Tools ──
 /** Tools of Working features (FEATURES_CHECK.md). Each runs through validatePlan + executePlan on the server. */
 export const COMMAND_LIVE_TOOLS = [
-  'nav_open', 'nav_back', 'order_open',
+  'nav_open', 'nav_back', 'nav_home', 'order_open',
   'read_order_lookup', 'read_balance_summary', 'read_due_this_week', 'read_order_history',
   'read_blocked_orders', 'read_risk_list', 'read_daily_hisaab', 'read_latest_customer_clip',
   'list_slips', 'search_slips', 'open_slip', 'get_slip_summary', 'latest_customer_reply', 'slip_play_clip',
@@ -153,7 +153,6 @@ export const COMMAND_HIDDEN_TOOLS: Record<string, string> = {
   payment_record: 'Duplicate of order_record_payment.',
   read_business_query: 'Duplicate of read_balance_summary.',
   nav_screen: 'Duplicate of nav_open.',
-  nav_home: 'Duplicate of nav_open.',
   nav_row: 'Rows are opened with order_open.',
   get_slip: 'Covered by open_slip.',
   dispute_propose: 'Dispute Twin is not ready by voice: this tool only opens the screen and records nothing, so it is not given to Gemini.',
