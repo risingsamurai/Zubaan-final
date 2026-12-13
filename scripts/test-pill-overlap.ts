@@ -32,7 +32,8 @@ async function clickable(page: Page, label: string) {
 
 (async () => {
   await useBrainMode(BASE, 'classic'); // set the mode this suite needs (never rely on an earlier suite)
-  const b = await chromium.launch();
+  // a fake mic: in the default Gemini-only mode the Live session needs one (headless has none, so Live never connects)
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   for (const { w, h } of SIZES) {
     for (const where of ['/', '/command']) {
       const page = await (await b.newContext({ viewport: { width: w, height: h } })).newPage();
@@ -40,10 +41,11 @@ async function clickable(page: Page, label: string) {
       await page.waitForFunction(() => Boolean((window as any).__zubaanRecognizer), null, { timeout: 15000 });
       // a session (the pill), then a write that waits for "haan"
       await page.evaluate(() => (window as any).__zubaanRecognizer.feedFinal('Gupta ji 2000 ka, 500 advance', 0.95));
-      await page.locator('[data-voice="confirm-yes"]:visible').first().waitFor({ timeout: 8000 }).catch(() => {});
+      await page.locator('[data-voice="confirm-yes"]:visible').first().waitFor({ timeout: 25000 }).catch(() => {});
       await page.waitForTimeout(600);
       await clickable(page, `${w}×${h} ${where}`);
       await page.locator('[data-voice="confirm-no"]:visible').first().click().catch(() => {});
+      await page.waitForTimeout(1500); // the cancel reaches the server before the next page asks for a write
       await page.context().close();
     }
   }

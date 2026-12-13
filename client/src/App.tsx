@@ -184,6 +184,17 @@ export const App: React.FC = () => {
   // ZUBAAN_VOICE_MODE from the server (GET /api/config); the browser cannot change it.
   const [voiceMode, setVoiceMode] = useState<'gemini_only' | 'hybrid' | null>(null);
   const geminiOnlyRef = useRef(false);
+  // The voice pill never covers a control: every page keeps --pill-space free at the bottom, measured from the real dock
+  // (pill + caption + its gap to the edge + a margin), so Haan / Nahi and any last row stay clickable above it.
+  const pillDockObs = useRef<ResizeObserver | null>(null);
+  const pillDockRef = useCallback((el: HTMLDivElement | null) => {
+    pillDockObs.current?.disconnect(); pillDockObs.current = null;
+    const root = document.documentElement;
+    if (!el) { root.style.removeProperty('--pill-space'); return; }
+    const fit = () => { const r = el.getBoundingClientRect(); root.style.setProperty('--pill-space', `${Math.max(72, Math.ceil(window.innerHeight - r.top + 12))}px`); };
+    fit();
+    if (typeof ResizeObserver !== 'undefined') { pillDockObs.current = new ResizeObserver(fit); pillDockObs.current.observe(el); }
+  }, []);
   const [geminiDown, setGeminiDown] = useState(false);
   const [liveVoiceName, setLiveVoiceName] = useState('Aoede');
   // Gemini-only confirmation gate: when the read-back of the pending write finished being spoken
@@ -1669,6 +1680,41 @@ export const App: React.FC = () => {
 
   const handleVoiceCommand = useCallback(async (text: string, startTs?: number) => {
     const ts = startTs || Date.now();
+    // Phone contacts by voice (both voice modes): the form is filled, read back with the number from code, saved only after an
+    // exact "haan"; "nahi" cancels; anything else drops it. Returns true when the turn was a contact turn.
+    const contactVoiceTurn = async (text: string): Promise<boolean> => {
+    if (pendingContactRef.current) {
+      const c = pendingContactRef.current;
+      const lbl = classifyReplyOffline(text);
+      if (isExactConfirmPhrase(text) && lbl.intent === 'yes') {
+        pendingContactRef.current = null;
+        const ok = await new Promise<boolean>((done) => {
+          window.dispatchEvent(new CustomEvent('zubaan:contact-voice', { detail: { action: 'confirm', contact: c, done } }));
+          setTimeout(() => done(false), 4000);
+        });
+        const en = String(language).startsWith('en');
+        await speakAndResume(ok ? (en ? 'Done.' : 'Ho gaya.') : (en ? `Could not ${c.kind === 'add' ? 'save' : 'find'} ${c.name}.` : `${c.name} ${c.kind === 'add' ? 'save nahi hua' : 'nahi mila'}.`));
+        return true;
+      }
+      if (isExactConfirmPhrase(text) && lbl.intent === 'no') {
+        pendingContactRef.current = null;
+        await speakAndResume(String(language).startsWith('en') ? 'Cancelled.' : 'Radd kar diya.');
+        return true;
+      }
+      pendingContactRef.current = null; // anything else: the contact is dropped and the command runs normally
+    }
+    {
+      const cv = !commandOpenRef.current ? parseContactVoice(text) : null;
+      if (cv) {
+        if (currentScreenRef.current !== 'settings') navigateTo('settings');
+        setTimeout(() => window.dispatchEvent(new CustomEvent('zubaan:contact-voice', { detail: { action: 'fill', contact: cv } })), 400);
+        pendingContactRef.current = cv;
+        await speakAndResume(contactReadback(cv, String(language).startsWith('en') ? 'en' : 'hi'));
+        return true;
+      }
+    }
+      return false;
+    };
     // ── Gemini-only (ZUBAAN_VOICE_MODE): Gemini Live hears every word and operates the app through tools on every page.
     //    Nothing here falls back to the text brain, Classic or the browser voice. ──
     if (geminiOnlyRef.current && !bypassLiveBranchRef.current) {
@@ -1714,6 +1760,10 @@ export const App: React.FC = () => {
         const reply = await interpreterController.handle?.(said, Boolean(pendingProposalRef.current));
         if (reply && !reply.silent) await presentShopReply(reply); else resumeListening();
         return;
+      }
+      // phone contacts: code fills the Settings form and reads it back; only an exact "haan" saves (Gemini has no contact tool)
+      if (!interpOn && (pendingContactRef.current || (!pendingProposalRef.current && parseContactVoice(said)))) {
+        if (await contactVoiceTurn(said)) return;
       }
       if (pendingProposalRef.current && (fromLive || (interpOn && ownerGateReply))) {
         // Gemini heard a reply to the waiting write but did not report it: the same code gate decides, exact phrases only
@@ -1790,36 +1840,7 @@ export const App: React.FC = () => {
       } catch { /* fall through to the usual flow */ }
     }
     // ── Phone contacts by voice: the form is filled, read back with the number from code, saved only after "haan" ──
-    if (pendingContactRef.current) {
-      const c = pendingContactRef.current;
-      const lbl = classifyReplyOffline(text);
-      if (isExactConfirmPhrase(text) && lbl.intent === 'yes') {
-        pendingContactRef.current = null;
-        const ok = await new Promise<boolean>((done) => {
-          window.dispatchEvent(new CustomEvent('zubaan:contact-voice', { detail: { action: 'confirm', contact: c, done } }));
-          setTimeout(() => done(false), 4000);
-        });
-        const en = String(language).startsWith('en');
-        await speakAndResume(ok ? (en ? 'Done.' : 'Ho gaya.') : (en ? `Could not ${c.kind === 'add' ? 'save' : 'find'} ${c.name}.` : `${c.name} ${c.kind === 'add' ? 'save nahi hua' : 'nahi mila'}.`));
-        return;
-      }
-      if (isExactConfirmPhrase(text) && lbl.intent === 'no') {
-        pendingContactRef.current = null;
-        await speakAndResume(String(language).startsWith('en') ? 'Cancelled.' : 'Radd kar diya.');
-        return;
-      }
-      pendingContactRef.current = null; // anything else: the contact is dropped and the command runs normally
-    }
-    {
-      const cv = !commandOpenRef.current ? parseContactVoice(text) : null;
-      if (cv) {
-        if (currentScreenRef.current !== 'settings') navigateTo('settings');
-        setTimeout(() => window.dispatchEvent(new CustomEvent('zubaan:contact-voice', { detail: { action: 'fill', contact: cv } })), 400);
-        pendingContactRef.current = cv;
-        await speakAndResume(contactReadback(cv, String(language).startsWith('en') ? 'en' : 'hi'));
-        return;
-      }
-    }
+    if (await contactVoiceTurn(text)) return;
     // Core phrases in en/hi/kn/mr ("ಹೌದು", "मागे", "ಕೆಳಗೆ" …) become the one canonical command the
     // flows below already handle. Whole utterances only; the flows themselves are unchanged.
     // Anuvaad is listening: hand the words to the translator (only "anuvaad band karo" / back stop it).
@@ -3152,6 +3173,7 @@ export const App: React.FC = () => {
             className="fixed z-50 left-1/2 -translate-x-1/2 pointer-events-auto flex flex-col items-center"
             style={{ bottom: 'max(16px, env(safe-area-inset-bottom))' }}
             data-testid="voice-pill-dock"
+            ref={pillDockRef}
           >
             {(pillCaption || pillError) && ps !== 'off' && (
               <div aria-live="polite" className="mb-1 max-w-[320px] truncate text-center text-xs text-[var(--z-muted,#9AA7B4)]">

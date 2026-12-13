@@ -8,11 +8,19 @@ const check = (n: string, ok: boolean, d = '') => { console.log(`  ${ok ? '✓' 
 const contacts = async () => ((await (await fetch(`${BASE}/api/contacts`)).json()).contacts || []) as any[];
 (async () => {
   await useBrainMode(BASE, 'classic'); // set the mode this suite needs (never rely on an earlier suite)
-  const b = await chromium.launch(); const page = await (await b.newContext()).newPage();
+  // a fake mic: in the default Gemini-only mode the Live session needs one (headless has none, so Live never connects)
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); const page = await (await b.newContext()).newPage();
   await page.addInitScript(() => { (window as any).__zubaanSpokenLog = []; });
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => Boolean((window as any).__zubaanRecognizer), null, { timeout: 15000 });
-  const say = async (t: string) => { await page.evaluate((x) => (window as any).__zubaanRecognizer.feedFinal(x, 0.95), t); await page.waitForTimeout(1500); };
+  // each line waits for her next spoken line (Gemini answers in about 1-3 s), then a moment for the save to land
+  const spoken = async () => (await page.evaluate(() => ((window as any).__zubaanSpokenLog || []).length)) as number;
+  const say = async (t: string) => {
+    const n = await spoken();
+    await page.evaluate((x) => (window as any).__zubaanRecognizer.feedFinal(x, 0.95), t);
+    for (let i = 0; i < 100 && (await spoken()) <= n; i++) await page.waitForTimeout(200);
+    await page.waitForTimeout(1200);
+  };
   const last = async () => (await page.evaluate(() => ((window as any).__zubaanSpokenLog || []).slice(-1)[0] || '')) as string;
   for (const c of (await contacts()).filter((c) => c.name === 'Testraju')) await fetch(`${BASE}/api/contacts/${c.id}/remove`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   const before = (await contacts()).length;
