@@ -57,6 +57,7 @@ const handleAudioUpload = (req: Request, res: Response, next: any) => {
   });
 };
 import { computeHash, verifyChain, type StoredEvent } from '../hashchain.js';
+import { checkClips, type ClipRow } from '../clipCheck.js';
 import { createProposal, getPendingProposal, generateReadbackText, routeMessage } from '../assistant.js';
 import { seedData } from '../seed.js';
 import { isUpdatesQuestion, updatesLang, isShowQrCommand, parseAccessCommand, newFeatureCommand, designSendParts } from '@zubaan/shared';
@@ -1129,13 +1130,15 @@ apiRouter.get('/commitments/:id/events', (req, res) => {
 
 apiRouter.get('/commitments/:id/verify', (req, res) => {
   const events = db.prepare('SELECT * FROM events WHERE commitment_id = ? ORDER BY version ASC').all(req.params.id) as StoredEvent[];
-  const recordings = db.prepare('SELECT id, sha256 FROM recordings WHERE commitment_id = ?').all(req.params.id) as Array<{ id: number; sha256: string }>;
+  const recordings = db.prepare('SELECT id, actor, path, sha256 FROM recordings WHERE commitment_id = ?').all(req.params.id) as ClipRow[];
   const audioShaMap: Record<number, string> = {};
   for (const r of recordings) {
     audioShaMap[r.id] = r.sha256;
   }
   const result = verifyChain(events, audioShaMap);
-  res.json(result);
+  // and each voice clip file read again: it must still give the fingerprint above (a swapped file is caught here)
+  const chainIds = new Set(events.map((e: any) => Number(e.audio_id)).filter((n) => n > 0));
+  res.json({ ...result, ...checkClips(recordings, chainIds, audioDir) });
 });
 
 // Proposals

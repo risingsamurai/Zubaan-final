@@ -606,6 +606,13 @@ export interface GuestStrings {
   statusDispute: string;
   noAudioSaved: string;
   auditHash: string;
+  /** the red-dot line while the customer's voice is recorded */
+  recording: string;
+  /** no speech recognition in this browser: say it aloud, then tap (the voice is still recorded) */
+  sayThenTap: string;
+  orTap: string;
+  /** after the answer: the clip went with it */
+  voiceSaved: string;
   loading: string;
   noVoiceForLang: string;
   translationUnavailable: string;
@@ -633,7 +640,7 @@ const guestHi: GuestStrings = {
   noBtn: 'नहीं, गलत है',
   prevAnswer: 'आपका पिछला जवाब:',
   changeAnswer: 'बदलना हो तो dubara चुन सकते हैं',
-  consent: 'आपकी आवाज़ या पुष्टि इस रिकॉर्ड में दर्ज होगी (timestamped record that supports a claim).',
+  consent: 'आपका जवाब, और बोलकर दें तो आपकी आवाज़ भी, समय के साथ इस ऑर्डर के रिकॉर्ड में रखी जाती है।',
   micDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। आप नीचे दिए गए बटन से सीधा जवाब दे सकते हैं।',
   saveFailed: 'जवाब सेव नहीं हो पाया',
   saveFailedRetry: 'फिर कोशिश करें',
@@ -645,6 +652,10 @@ const guestHi: GuestStrings = {
   statusDispute: 'स्थिति: विवाद (ग्राहक ने मना किया)',
   noAudioSaved: 'आवाज़ सेव नहीं हुई (बिना audio clip के जवाब सेव हुआ)',
   auditHash: 'ऑडिट हैश:',
+  recording: 'आवाज़ रिकॉर्ड हो रही है',
+  sayThenTap: 'अपना जवाब बोलिए, फिर नीचे "हाँ" या "नहीं" दबाइए। आपकी आवाज़ रिकॉर्ड हो रही है।',
+  orTap: 'या नीचे बटन दबाइए।',
+  voiceSaved: 'आपकी आवाज़ इस जवाब के साथ सेव हो गई।',
   loading: 'ऑर्डर का विवरण लोड हो रहा है...',
   noVoiceForLang: 'इस डिवाइस पर {lang} आवाज़ नहीं है — निचे टेक्स्ट पढ़ें',
   translationUnavailable: 'अनुवाद उपलब्ध नहीं',
@@ -672,7 +683,7 @@ const guestEn: GuestStrings = {
   noBtn: 'No, that is wrong',
   prevAnswer: 'Your previous reply:',
   changeAnswer: 'You can choose again to change it',
-  consent: 'Your voice or confirmation is recorded (timestamped record that supports a claim).',
+  consent: "Your answer, and your voice if you reply by voice, is kept with the time in this order's record.",
   micDenied: 'Microphone permission was not granted. You can reply using the buttons below.',
   saveFailed: 'Could not save your reply',
   saveFailedRetry: 'Try again',
@@ -684,6 +695,10 @@ const guestEn: GuestStrings = {
   statusDispute: 'Status: dispute (customer objected)',
   noAudioSaved: 'Voice was not saved (reply saved without audio clip)',
   auditHash: 'Audit hash:',
+  recording: 'Recording your voice',
+  sayThenTap: 'Say your answer aloud, then tap "Yes" or "No" below. Your voice is being recorded.',
+  orTap: 'Or tap a button below.',
+  voiceSaved: 'Your voice was saved with this answer.',
   loading: 'Loading order details...',
   noVoiceForLang: 'No {lang} voice on this device — please read the text below',
   translationUnavailable: 'Translation not available',

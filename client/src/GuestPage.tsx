@@ -21,6 +21,9 @@ interface SaveError {
 }
 
 const LOCALE: Record<GuestLang, string> = { hi: 'hi-IN', en: 'en-IN' };
+/** The longest clip kept (90 s, about 0.7 MB at 64 kbps); the reply is still saved after it. Tests may shorten it. */
+const maxClipMs = () => Number((window as any).__zubaanMaxClipMs) || 90000;
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export const GuestPage: React.FC = () => {
   const token = (window as any).GUEST_TOKEN || window.location.pathname.split('/c/')[1] || '';
@@ -46,6 +49,14 @@ export const GuestPage: React.FC = () => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  // the customer's clip: when it started and stopped (its length goes with it), the stop in progress, the 90 s cap
+  const recStartRef = useRef(0);
+  const recStopAtRef = useRef(0);
+  const recStoppedRef = useRef<Promise<void> | null>(null);
+  const capTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recSecs, setRecSecs] = useState(0);
+  const [canHear, setCanHear] = useState(true); // false: this browser has no speech recognition (say it, then tap)
   const langRef = useRef<GuestLang>('hi');
   langRef.current = lang;
 
@@ -132,12 +143,40 @@ export const GuestPage: React.FC = () => {
       (_l, _text) => setNoVoiceLang(_l)
     );
     return () => {
+      if (capTimerRef.current) clearTimeout(capTimerRef.current);
+      try { if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop(); } catch { /* */ }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  /** Stop the clip, wait for the recorder's last piece of audio, then turn the microphone off. Safe to call twice. */
+  const stopRecording = useCallback((): Promise<void> => {
+    if (capTimerRef.current) { clearTimeout(capTimerRef.current); capTimerRef.current = null; }
+    const mr = mediaRecorderRef.current;
+    if (mr && mr.state !== 'inactive') {
+      recStopAtRef.current = Date.now();
+      recStoppedRef.current = new Promise<void>((done) => {
+        const t = setTimeout(done, 1500);
+        mr.addEventListener('stop', () => { clearTimeout(t); done(); }, { once: true }); // comes after the last dataavailable
+        try { mr.stop(); } catch { clearTimeout(t); done(); }
+      });
+    }
+    return (recStoppedRef.current || Promise.resolve()).then(() => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      setRecording(false);
+    });
+  }, []);
+
+  // the seconds shown next to the red recording dot
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => setRecSecs(Math.floor((Date.now() - recStartRef.current) / 1000)), 500);
+    return () => clearInterval(id);
+  }, [recording]);
 
   const switchLang = (l: GuestLang) => {
     if (l === lang) return;
@@ -166,17 +205,22 @@ export const GuestPage: React.FC = () => {
     const text = l === 'en' ? summary?.text_en : summary?.text_hi;
     const speakText = text || summaryText || '';
 
+    setCanHear(Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition));
     try {
       if (navigator.mediaDevices?.getUserMedia) {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         streamRef.current = stream;
-        const mr = new MediaRecorder(stream);
+        let mr: MediaRecorder;
+        try { mr = new MediaRecorder(stream, { audioBitsPerSecond: 64000 }); } catch { mr = new MediaRecorder(stream); }
         audioChunksRef.current = [];
         mr.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data);
         };
         mr.start(100);
         mediaRecorderRef.current = mr;
+        recStartRef.current = Date.now(); recStopAtRef.current = 0; recStoppedRef.current = null;
+        setRecSecs(0); setRecording(true);
+        capTimerRef.current = setTimeout(() => { void stopRecording(); }, maxClipMs());
         setMicUnavailable(false);
       } else {
         setMicUnavailable(true);
@@ -236,11 +280,7 @@ export const GuestPage: React.FC = () => {
 
   const handleCustomerReply = (text: string) => {
     recognizerRef.current?.stop();
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch (e) {}
-    }
+    void stopRecording(); // sendDecision waits for the clip's last piece
     const lower = text.toLowerCase();
     const quickYes = /\b(haan|han|yes|sahi|theek|ok|okay|correct|हाँ|हां|सही|ठीक)\b/i.test(text);
     const quickNo = /\b(nahi|nahin|no|galat|wrong|नहीं|गलत)\b/i.test(text);
@@ -258,14 +298,11 @@ export const GuestPage: React.FC = () => {
     setStatus('submitting');
     setSaveError(null);
     speakerRef.current?.stop();
+    recognizerRef.current?.stop();
 
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch (e) {}
-    }
-
-    await new Promise((r) => setTimeout(r, 120));
+    // the whole clip (the recorder's last piece arrives with its stop), and the microphone off
+    await stopRecording();
+    const clipMs = recStartRef.current ? Math.max(0, (recStopAtRef.current || Date.now()) - recStartRef.current) : 0;
 
     let audioBlob: Blob | null = null;
     if (audioChunksRef.current.length > 0) {
@@ -291,6 +328,7 @@ export const GuestPage: React.FC = () => {
         });
       } else {
         formData.append('audio', audioBlob, 'response.webm');
+        if (clipMs > 0) formData.append('duration_ms', String(clipMs));
       }
     }
 
@@ -481,6 +519,14 @@ export const GuestPage: React.FC = () => {
           </div>
         )}
 
+        {/* The red dot while the customer's voice is being recorded (it stops at the answer, or after 90 s) */}
+        {recording && status !== 'done' && (
+          <div data-testid="guest-recording" role="status" aria-live="polite" className="flex items-center justify-center gap-2 text-xs font-semibold text-rose-300">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+            <span>{gt.recording} {mmss(recSecs)}</span>
+          </div>
+        )}
+
         {/* Voice control start button */}
         {status === 'idle' && (
           <button
@@ -503,7 +549,9 @@ export const GuestPage: React.FC = () => {
           <div className="p-3 bg-[#1a1a2e] border border-emerald-500/40 rounded-xl text-center space-y-1.5">
             <div className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping mr-2" />
             <span className="text-xs text-emerald-300 font-bold">{gt.listening}</span>
-            <p className="text-xs text-gray-400">{gt.sayYesNo}</p>
+            {canHear
+              ? <p className="text-xs text-gray-400">{gt.sayYesNo}<br /><span className="text-gray-500">{gt.orTap}</span></p>
+              : <p className="text-xs text-amber-200" data-testid="guest-tap-hint">{gt.sayThenTap}</p>}
             {transcript && <p className="text-xs text-amber-300 italic">"{transcript}"</p>}
           </div>
         )}
@@ -538,7 +586,7 @@ export const GuestPage: React.FC = () => {
 
         {/* Done / Success State */}
         {status === 'done' && (
-          <div className="p-5 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-center space-y-2">
+          <div className="p-5 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-center space-y-2" data-testid="guest-done">
             <div className="text-2xl">✓</div>
             <h3 className="text-emerald-400 font-bold text-base">
               {customerDecision === 'haan' ? gt.doneYes : gt.doneNo}
@@ -546,6 +594,9 @@ export const GuestPage: React.FC = () => {
             <p className="text-xs text-gray-300">
               {customerDecision === 'haan' ? gt.statusBoth : gt.statusDispute}
             </p>
+            {hasAudio && (
+              <p className="text-xs text-emerald-200" data-testid="guest-voice-saved">{gt.voiceSaved}</p>
+            )}
             {!hasAudio && (
               <p className="text-xs text-zinc-400 bg-zinc-900/60 py-1 px-2 rounded inline-block">
                 {gt.noAudioSaved}

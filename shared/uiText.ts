@@ -23,6 +23,12 @@ export const UI_TEXT: Record<string, [en: string, kn: string, mr: string]> = {
   'Diya': ['Paid', 'ಕೊಟ್ಟಿದ್ದು', 'दिले'],
   'Grahak ne kaha': ['The customer said', 'ಗ್ರಾಹಕರು ಹೇಳಿದ್ದು', 'ग्राहक म्हणाले'],
   'Grahak ki awaaz': ["Customer's voice", 'ಗ್ರಾಹಕರ ಧ್ವನಿ', 'ग्राहकाचा आवाज'],
+  'Aapki awaaz': ['Your voice', 'ನಿಮ್ಮ ಧ್ವನಿ', 'तुमचा आवाज'],
+  // the order's record check also reads each voice clip file again
+  'Awaaz ki clip apne fingerprint se milti hai': ['The voice clip matches its fingerprint', 'ಧ್ವನಿ ಕ್ಲಿಪ್ ಅದರ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್‌ಗೆ ಹೊಂದುತ್ತದೆ', 'आवाजाची क्लिप तिच्या फिंगरप्रिंटशी जुळते'],
+  'Awaaz ki clip ki file nahi mili': ['The voice clip file is missing', 'ಧ್ವನಿ ಕ್ಲಿಪ್ ಫೈಲ್ ಸಿಗಲಿಲ್ಲ', 'आवाजाच्या क्लिपची फाइल सापडली नाही'],
+  'Awaaz ki clip save hone ke baad badli gayi': ['The voice clip was changed after it was saved', 'ಉಳಿಸಿದ ನಂತರ ಧ್ವನಿ ಕ್ಲಿಪ್ ಬದಲಾಗಿದೆ', 'सेव्ह केल्यानंतर आवाजाची क्लिप बदलली'],
+  'file nahi mili': ['file missing', 'ಫೈಲ್ ಸಿಗಲಿಲ್ಲ', 'फाइल सापडली नाही'],
   'Chalao': ['Play', 'ಪ್ಲೇ', 'चालवा'],
   'Roko': ['Pause', 'ನಿಲ್ಲಿಸಿ', 'थांबवा'],
   'Suna gaya:': ['Heard:', 'ಕೇಳಿದ್ದು:', 'ऐकले:'],

@@ -373,8 +373,10 @@ async function runBrowserTests() {
     await hashChainBtn.click();
     await sleep(200);
 
-    const validBanner = page.locator('text=✓ Valid: Tamper-evident record intact');
+    // one line: ✓ + "Record check: intact" (Hindi: "Record ki jaanch theek"), plus the voice clip result when there is one
+    const validBanner = page.locator('[data-testid="verify-result"]', { hasText: /Record check: intact|Record ki jaanch theek/ });
     await validBanner.waitFor({ state: 'visible', timeout: 5000 });
+    if (/✗/.test(await validBanner.innerText())) throw new Error('record check shows ✗');
     console.log('  ✓ Verified: Tamper-evident SHA-256 hash chain verified intact across customer & owner turns.');
 
     console.log('\n' + '='.repeat(80));

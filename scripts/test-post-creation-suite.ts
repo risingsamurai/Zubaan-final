@@ -177,8 +177,8 @@ async function runTestSuite() {
     console.log('  Testing one-click verification...');
     const verifyBtn = page.locator('button[data-voice="pl-verify"]');
     await verifyBtn.click();
-    await page.waitForSelector('text=Record sahi hai', { timeout: 2000 });
-    console.log('  ✓ Verification returned plain line: "Record sahi hai"');
+    await page.locator('[data-testid="verify-result"]', { hasText: /Record ki jaanch theek|Record check: intact/ }).waitFor({ timeout: 4000 });
+    console.log('  ✓ Verification returned plain line: "Record ki jaanch theek"');
 
     // Test hash details toggle
     const toggleHashBtn = page.locator('button[data-voice="pl-toggle-hash"]');

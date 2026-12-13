@@ -185,7 +185,7 @@ export const CHECKLIST_ITEMS: ChecklistItem[] = [
     },
     expected: {
       pillCaption: 'Verifying hash chain...',
-      screenAction: 'Shows green badge: "✓ Valid: Tamper-evident record intact. All SHA-256 hashes match."',
+      screenAction: 'Shows one line: "✓ Record check: intact" and, when the order has a voice clip, "The voice clip matches its fingerprint" (each clip file is read again).',
       assistantSpeech: 'Record sahi hai.',
       dbChange: 'Recomputes SHA256 hashes on the fly without DB mutation.',
     },

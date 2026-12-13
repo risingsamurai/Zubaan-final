@@ -21,6 +21,7 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [verifyStatus, setVerifyStatus] = useState<string | null>(null);
+  const [verifyOk, setVerifyOk] = useState(false);
   const [showHashDetails, setShowHashDetails] = useState(false);
   const [verifyDetails, setVerifyDetails] = useState<any | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -122,13 +123,17 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
       const res = await fetch(`/api/commitments/${commitmentId}/verify`);
       const data = await res.json();
       setVerifyDetails(data);
-      if (data.valid) {
-        setVerifyStatus('✓ Valid: Tamper-evident record intact. Record sahi hai');
-      } else {
-        setVerifyStatus('Record mein badlav mila');
-      }
+      // the chain (every saved row and fingerprint) and, for each voice clip, the file read again
+      const clips: any[] = Array.isArray(data.clips) ? data.clips : [];
+      const chainOk = data.valid === true;
+      const clipsOk = data.clips_ok !== false;
+      const parts = [chainOk ? tx('Record ki jaanch theek') : tx('Record ki jaanch fail')];
+      if (clips.length) parts.push(clipsOk ? tx('Awaaz ki clip apne fingerprint se milti hai') : clips.some((c) => !c.found) ? tx('Awaaz ki clip ki file nahi mili') : tx('Awaaz ki clip save hone ke baad badli gayi'));
+      setVerifyOk(chainOk && clipsOk);
+      setVerifyStatus(parts.join(' · '));
     } catch {
-      setVerifyStatus('Record mein badlav mila');
+      setVerifyOk(false);
+      setVerifyStatus(tx('Record ki jaanch fail'));
     }
   };
 
@@ -404,9 +409,9 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
         {/* Verification Result (One simple line) */}
         {verifyStatus && (
           <div className="mt-4 pt-3 border-t border-[#262626] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className={`text-sm ${verifyStatus.includes('Valid') || verifyStatus.includes('sahi') ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {verifyStatus === 'Record sahi hai' ? '✓' : '✗'}
+            <div className="flex items-center gap-2" data-testid="verify-result">
+              <span className={`text-sm ${verifyOk ? 'text-emerald-400' : 'text-rose-400'}`} aria-hidden="true">
+                {verifyOk ? '✓' : '✗'}
               </span>
               <span className="text-sm font-medium text-white">{verifyStatus}</span>
             </div>
@@ -431,6 +436,12 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
               <div key={ev.id} className="py-1 border-b border-[#1c1c1c] last:border-0">
                 <span className="text-gray-400">v{ev.version} [{ev.type}]: </span>
                 <span className="text-emerald-400">{ev.hash?.slice(0, 20)}...</span>
+              </div>
+            ))}
+            {((verifyDetails.clips || []) as any[]).map((c) => (
+              <div key={`clip${c.recording_id}`} className="py-1 border-b border-[#1c1c1c] last:border-0" data-testid="verify-clip">
+                <span className="text-gray-400">{c.actor === 'customer' ? tx('Grahak ki awaaz') : tx('Aapki awaaz')} (SHA-256): </span>
+                <span className={c.matches ? 'text-emerald-400' : 'text-rose-400'}>{String(c.sha256).slice(0, 20)}... {c.matches ? '✓' : c.found ? '✗' : tx('file nahi mili')}</span>
               </div>
             ))}
           </div>
