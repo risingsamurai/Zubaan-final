@@ -1,7 +1,7 @@
 // scripts/test-interpreter.ts — Feature 1 "Do Zubaan, Ek Sauda" (counter interpreter) end to end in a real browser.
 // Written against HANDOFF.md "FEATURE 1 CONTRACT" (data-testids, data-voice ids, window.__zubaanInterp.state()).
 //   - own server on port 4495 (never 4000/4100), ZUBAAN_VOICE_MODE=gemini_only
-//   - a fresh temp copy of server/data-demo (AUDIO_DIR inside it) under the scratchpad runs folder
+//   - a fresh temp copy of server/data-demo (AUDIO_DIR inside it) under <system temp>/zubaan-test-runs (ZB_RUNS overrides)
 //   - a MOCK Gemini REST server on 4496 (GEMINI_API_BASE + live auth tokens): generateContent answers
 //     {lang, translation} from a table keyed by the <said> text; a dummy key is set in the child env only
 //   - a MOCK Gemini Live socket (Playwright routeWebSocket): a heard turn = inputTranscription + turnComplete;
@@ -15,13 +15,14 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
 const PORT = 4495;
 const MOCK_PORT = 4496;
 const BASE = `http://localhost:${PORT}`;
 const MOCK_WS = 'wss://live.mock.invalid/ws';
-const RUNS = 'C:/Users/ADITYA/AppData/Local/Temp/claude/s/748893876623/scratchpad/runs';
+const RUNS = process.env.ZB_RUNS || path.join(os.tmpdir(), 'zubaan-test-runs');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const silenceB64 = Buffer.alloc(2400 * 2).toString('base64');
 
