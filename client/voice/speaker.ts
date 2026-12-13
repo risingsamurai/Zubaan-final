@@ -1,5 +1,7 @@
 // Text-to-speech speaker using window.speechSynthesis with voice detection and fallback banner
 import type { LiveVoiceEngine } from './liveVoice.js';
+import { detectLineLang } from '@zubaan/shared';
+import { transcriptLine } from './transcript';
 
 export interface VoiceCheckResult {
   code: string;
@@ -157,6 +159,8 @@ export class Speaker {
   public async speak(text: string, opts: { deviceOnly?: boolean } = {}): Promise<void> {
     // Test hook: tests set window.__zubaanSpokenLog = [] to capture every spoken line.
     if (typeof window !== 'undefined') (window as any).__zubaanSpokenLog?.push(text);
+    // the session transcript: every line Zubaan says (code-made read-backs too), with its language
+    if (text) transcriptLine('zubaan', text, true, detectLineLang(text, (this.lang || 'en').slice(0, 2)));
     // captions (Deaf Mode and the caption bar): every line Zubaan says is also shown, whichever voice plays it
     if (typeof window !== 'undefined' && text) window.dispatchEvent(new CustomEvent('zubaan:caption', { detail: { who: 'zubaan', text } }));
     if (this.geminiOnly) {

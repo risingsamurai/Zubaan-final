@@ -469,6 +469,10 @@ export const UI_TEXT: Record<string, [en: string, kn: string, mr: string]> = {
   'Session band karo': ['End session', 'ಸೆಷನ್ ಮುಗಿಸಿ', 'सत्र संपवा'],
   'End': ['End', 'ಮುಗಿಸಿ', 'संपवा'],
   'Gemini awaaz': ['Gemini voice', 'Gemini ಧ್ವನಿ', 'Gemini आवाज'],
+  'Poori baatcheet': ['Full transcript', 'ಪೂರ್ಣ ಸಂಭಾಷಣೆ', 'पूर्ण संभाषण'],
+  'Maine suna': ['I heard', 'ನಾನು ಕೇಳಿದ್ದು', 'मी ऐकले'],
+  'Haan ya nahi?': ['Yes or no?', 'ಹೌದು ಅಥವಾ ಇಲ್ಲ?', 'हो की नाही?'],
+  'Abhi koi baat nahi hui': ['Nothing said yet', 'ಇನ್ನೂ ಏನೂ ಹೇಳಿಲ್ಲ', 'अजून काही बोलले नाही'],
   'Browser awaaz': ['Browser voice', 'ಬ್ರೌಸರ್ ಧ್ವನಿ', 'ब्राउझर आवाज'],
   'Jod rahi hoon': ['Connecting', 'ಸಂಪರ್ಕಿಸುತ್ತಿದೆ', 'जोडत आहे'],
   // order card, ledger chips, order timeline (round 2)

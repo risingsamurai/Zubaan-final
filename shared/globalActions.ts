@@ -325,6 +325,33 @@ export const GLOBAL_ACTIONS: VoiceAction[] = [
     dataVoiceId: 'voice-pill-confirm',
   },
   {
+    // "I heard: …" (a reply that was not a clear yes/no while a write waits): big Haan — the same confirm handler as the card's Haan
+    id: 'global.heard-yes',
+    labels: { en: 'Yes, save it', hi: 'हाँ, सेव करो' },
+    aliases: ['heard yes'],
+    category: 'global',
+    consequential: true,
+    dataVoiceId: 'heard-yes',
+  },
+  {
+    // "I heard: …": big Nahi — the same cancel handler as the card's Nahi
+    id: 'global.heard-no',
+    labels: { en: 'No, cancel it', hi: 'नहीं, रद्द करो' },
+    aliases: ['heard no'],
+    category: 'global',
+    consequential: false,
+    dataVoiceId: 'heard-no',
+  },
+  {
+    // the full transcript drawer under the caption strip (every turn of the session, both speakers)
+    id: 'global.transcript-toggle',
+    labels: { en: 'Show the full transcript', hi: 'पूरी बातचीत दिखाओ' },
+    aliases: ['transcript dikhao', 'show transcript', 'poori baatcheet dikhao'],
+    category: 'global',
+    consequential: false,
+    dataVoiceId: 'transcript-toggle',
+  },
+  {
     id: 'global.trace',
     labels: { en: 'Voice Trace Panel', hi: 'ट्रेस पैनल खोलो' },
     aliases: ['trace dikhao', 'voice trace', 'show trace', 'trace'],

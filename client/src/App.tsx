@@ -1,5 +1,7 @@
 import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { transcriptLine, lastOwnerLine } from '../voice/transcript';
+import { TranscriptStrip } from '../ui/TranscriptStrip';
 import type { SessionState, Language, RouterResult, PartialDraftResult } from '@zubaan/shared';
 import {
   MODULE_REGISTRY, route, splitCompoundClauses, normalize, parsePartial,
@@ -369,8 +371,8 @@ export const App: React.FC = () => {
     // Panch and the counter interpreter hear both sides: Gemini's own replies and tools pause until they close (their lines are still spoken)
     isPaused: () => panchController.active() || interpreterController.active(),
     onToolCall: (call, heard) => runCommandToolRef.current(call, heard),
-    onOwnerLine: (text, final) => { if (final) liveHeardRef.current = text; emitCommandEvent({ type: 'owner-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.input) }); },
-    onModelLine: (text, final) => emitCommandEvent({ type: 'model-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.reply) }),
+    onOwnerLine: (text, final) => { if (final) liveHeardRef.current = text; transcriptLine('owner', text, final, detectLineLang(text, cmdLangsRef.current.input)); emitCommandEvent({ type: 'owner-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.input) }); },
+    onModelLine: (text, final) => { transcriptLine('zubaan', text, final, detectLineLang(text, cmdLangsRef.current.reply)); emitCommandEvent({ type: 'model-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.reply) }); },
     onNumberMismatch: (lines, _spoken, extra) => {
       // Logged without audio or text: only which numbers were added. The code-made lines are said again.
       fetch('/api/command/guard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ extra, lines: lines.length }) }).catch(() => {});
@@ -550,6 +552,7 @@ export const App: React.FC = () => {
         const startTs = Date.now();
         setLiveDraft(null);
         setPillCaption(text);
+        transcriptLine('owner', text, true, detectLineLang(text, cmdLangsRef.current.input));
         voiceBus.emit('voice.final', { text, timestamp: startTs });
         // Always call the latest handler: this recognizer outlives renders, and a stale
         // closure would see old state (e.g. no pending proposal when "haan" is spoken).
@@ -2608,6 +2611,8 @@ export const App: React.FC = () => {
     }
     // ask again: the read-back is said again, so the 30 s window restarts once it has been spoken
     if (d.reason === 'too_late') readbackSpokenAtRef.current = null;
+    // not a clear yes/no ("next phone"): show what was heard with big Haan / Nahi; it is asked once more, never taken as yes
+    if (d.reason !== 'too_late') { const heard = lastOwnerLine(); if (heard) setUnclearHeard(heard); }
     const again = commandText(L, `askAgain_${d.reason}` as any);
     return { ok: true, say: d.reason === 'too_late' ? `${pendingProposal.readback_text || ''} ${again}`.trim() : again, data: { saved: false, reason: d.reason, readback_spoken: readbackSpokenAtRef.current != null } };
   };
@@ -2622,7 +2627,10 @@ export const App: React.FC = () => {
     }
   };
 
+  const [unclearHeard, setUnclearHeard] = useState<string | null>(null);
+  useEffect(() => { if (!pendingProposal) setUnclearHeard(null); }, [pendingProposal]);
   const handleConfirm = () => {
+    setUnclearHeard(null);
     if (pendingProposal) {
       confirmProposal();
     } else {
@@ -3175,6 +3183,7 @@ export const App: React.FC = () => {
             data-testid="voice-pill-dock"
             ref={pillDockRef}
           >
+            <TranscriptStrip unclearHeard={pendingProposal ? unclearHeard : null} onYes={handleConfirm} onNo={() => { setUnclearHeard(null); handleCancel(); }} />
             {(pillCaption || pillError) && ps !== 'off' && (
               <div aria-live="polite" className="mb-1 max-w-[320px] truncate text-center text-xs text-[var(--z-muted,#9AA7B4)]">
                 {pillError ? <span className="text-[var(--z-error,#F87171)]">{pillError}</span> : pillCaption}

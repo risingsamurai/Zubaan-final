@@ -21,7 +21,7 @@ const WRITE_PATHS: Array<[RegExp, string]> = [
 
 /** Controls with a tool of their own. */
 const OWN_PATHS: Array<[RegExp, string]> = [
-  [/^(confirm\.(yes|no)|global\.voice-pill-confirm|global\.undo)$/, 'report_owner_reply'],
+  [/^(confirm\.(yes|no)|global\.voice-pill-confirm|global\.heard-(yes|no)|global\.undo)$/, 'report_owner_reply'],
   [/^global\.scroll-(down|up|top)$/, 'ui_scroll'],
   [/^global\.(stop|mic)$/, 'stop'],
   [/^global\.lang-/, 'set_language'],
