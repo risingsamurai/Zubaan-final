@@ -2,7 +2,7 @@ import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
 import { setGeminiVoice } from '../voice/accessState';
-import { linkCardText, linkBaseKind, linkBaseNote, isGoHome, parseScrollWords, orderSavedWaLine, type ScrollDir } from '@zubaan/shared';
+import { linkCardText, linkBaseKind, linkBaseNote, isGoHome, parseScrollWords, orderSavedWaLine, asksDeafOn, type ScrollDir } from '@zubaan/shared';
 /** The WhatsApp link on the card after an order is saved: the server's code-made message (the customer's saved language,
  *  else the app language; amounts by code); if that cannot be fetched, a short line in the app language. */
 async function cardWaLink(token: string | null | undefined, guestUrl: string, appLang: string): Promise<string> {
@@ -1246,6 +1246,8 @@ export const App: React.FC = () => {
             const mode = String(data.mode || '');
             if (mode === 'menu') { navigateTo('access'); if (r.spoken_reply) await ackThen(r.spoken_reply); break; }
             const on = data.on !== false;
+            // the big caption overlay is Deaf Mode only: a model call turns it on only when the owner's words asked for it by name
+            if (on && mode === 'deaf' && !asksDeafOn(text) && !asksDeafOn(lastOwnerLine())) break;
             if (r.spoken_reply) await ackThen(r.spoken_reply);
             setAccess(mode as AccessMode, on);
             if (on && mode === 'blindfold' && currentScreenRef.current !== 'blindfold') navigateTo('blindfold');

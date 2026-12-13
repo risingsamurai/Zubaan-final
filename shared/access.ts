@@ -21,7 +21,8 @@ export function accessSaid(mode: AccessMode, on: boolean, lang: 'en' | 'hi'): st
 
 const MODE_WORDS: Array<[RegExp, AccessMode]> = [
   [/blind\s*fold|blindfold|blind\s*mode|aankh\s*band|ब्लाइंड|आँख\s*बंद|screen\s*reader|read\s*everything\s*aloud/i, 'blindfold'],
-  [/\bdeaf\b|deaf\s*mode|caption|bade\s*akshar|डेफ|कैप्शन|bahra|behra/i, 'deaf'],
+  // Deaf Mode only by its name: a bare "caption" / "behra" in other speech (the interpreter, an order) must not turn on the big captions
+  [/\bdeaf\b|डेफ|(?:big\s*)?(?:captions?|subtitles?)\s*mode|कैप्शन\s*मोड|(?:bahra|behra)\s*mode|बहरा\s*मोड|bade\s*akshar\s*mode/i, 'deaf'],
   [/sign\s*speak|signspeak|sign\s*language|hand\s*sign|haath\s*ke\s*ishaar|इशारे|साइन/i, 'signspeak'],
   [/head\s*control|headcontrol|sir\s*se\s*chalao|हेड\s*कंट्रोल|सिर\s*से/i, 'headcontrol'],
   [/no[\s-]*text|bina\s*likhe|tasveer\s*wala|picture\s*mode|नो\s*टेक्स्ट|बिना\s*लिखे/i, 'notext'],
@@ -233,3 +234,6 @@ export class HeadNodShake {
     return null;
   }
 }
+/** True only when the words ask to turn Deaf Mode ON by name ("deaf mode on", "डेफ मोड चालू करो"). The big caption
+ *  overlay follows Deaf Mode alone, so a model's access_mode call turns it on only when the owner said this. */
+export function asksDeafOn(text: string): boolean { const a = parseAccessCommand(text); return Boolean(a && a.mode === 'deaf' && a.on); }
