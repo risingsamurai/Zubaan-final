@@ -11,6 +11,10 @@ import { pick, stopDeviceVoice } from '../voice/accessState';
 export const PICTURE_BILL_EVENT = 'zubaan:picture-bill';
 export const pictureBillInbox: { pick: { commitment_id?: number | null; customer_lang?: string | null } | null } = { pick: null };
 const LANGS: Array<[BillLang, string]> = [['hi', 'हिंदी'], ['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['mr', 'मराठी']];
+// the bill-language buttons are the owner's controls: their names follow the app language (English names in English)
+const LANG_EN: Record<string, string> = { hi: 'Hindi', en: 'English', kn: 'Kannada', mr: 'Marathi' };
+// an order saved with no item name carries the default "Samaan": shown as "Items" in English (the saved order is unchanged)
+const itemName = (i: string) => (i === 'Samaan' ? pick('Items', 'Samaan') : i);
 
 export const PictureBill: React.FC = () => {
   const [orders, setOrders] = useState<Array<{ id: number; customer_name: string; item: string | null; total_amount: number }>>([]);
@@ -53,12 +57,12 @@ export const PictureBill: React.FC = () => {
         actions={
           <select data-voice="pb-pick" data-testid="pb-pick" className="sc-input pb-pick" value={id ?? ''} onChange={(e) => { const v = Number(e.target.value) || null; setId(v); void loadBill(v); }} aria-label={pick('Pick the order', 'Order chuniye')}>
             {!id && <option value="">{pick('Latest order', 'Aakhri order')}</option>}
-            {orders.map((o) => <option key={o.id} value={o.id}>{o.customer_name}{o.item ? ` · ${o.item}` : ''} · ₹{Math.round(o.total_amount || 0).toLocaleString('en-IN')}</option>)}
+            {orders.map((o) => <option key={o.id} value={o.id}>{o.customer_name}{o.item ? ` · ${itemName(o.item)}` : ''} · ₹{Math.round(o.total_amount || 0).toLocaleString('en-IN')}</option>)}
           </select>
         }
       />
       <div className="dlk-langs pb-langs" role="group" aria-label={pick('Language of the bill', 'Bill ki bhasha')}>
-        {LANGS.map(([l, name]) => <button key={l} type="button" data-voice={`pb-lang-${l}`} data-testid={`pb-lang-${l}`} aria-pressed={lang === l} className={`dlk-lang ${lang === l ? 'dlk-lang-on' : ''}`} onClick={() => setLang(l)}>{name}</button>)}
+        {LANGS.map(([l, name]) => <button key={l} type="button" data-voice={`pb-lang-${l}`} data-testid={`pb-lang-${l}`} aria-pressed={lang === l} className={`dlk-lang ${lang === l ? 'dlk-lang-on' : ''}`} onClick={() => setLang(l)}>{pick(LANG_EN[l] || name, name)}</button>)}
         <button type="button" data-voice="pb-stop" className="dlk-lang" onClick={() => stopDeviceVoice()}>{pick('Stop', 'Roko')}</button>
       </div>
       {bill ? (
