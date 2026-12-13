@@ -12,6 +12,10 @@ import { liveAudioParts, spokenNumbersMatch, sayTurn, LIVE_TURN_TOOL, LIVE_IN_RA
 
 import { ownerClipRing } from './ownerClip.js';
 
+// Blindfold Mode: her voice plays about 1.5x louder; a soft limiter keeps every sample inside -1…1 (no clipping)
+const outGain = () => (typeof document !== 'undefined' && (document.documentElement.dataset.access || '').split(' ').includes('blindfold') ? 1.5 : 1);
+export const softLimit = (v: number) => (Math.abs(v) <= 0.8 ? v : Math.sign(v) * (0.8 + 0.2 * Math.tanh((Math.abs(v) - 0.8) / 0.2)));
+
 /** Command Center mode: Gemini operates the app through tools (shared/commandLive.ts). */
 export interface CommandModeHooks {
   /** Run one tool call in the app; resolve only when the step has really finished. */
@@ -537,7 +541,7 @@ export class LiveVoiceEngine {
     if (!pcm.length) return;
     const buf = ctx.createBuffer(1, pcm.length, LIVE_OUT_RATE);
     const ch = buf.getChannelData(0);
-    for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    { const g = outGain(); for (let i = 0; i < pcm.length; i++) ch[i] = g === 1 ? pcm[i] / 32768 : softLimit((pcm[i] / 32768) * g); }
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(ctx.destination);
@@ -607,7 +611,7 @@ export class LiveVoiceEngine {
     if (!pcm.length) return;
     const buf = ctx.createBuffer(1, pcm.length, LIVE_OUT_RATE);
     const ch = buf.getChannelData(0);
-    for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    { const g = outGain(); for (let i = 0; i < pcm.length; i++) ch[i] = g === 1 ? pcm[i] / 32768 : softLimit((pcm[i] / 32768) * g); }
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(ctx.destination);
