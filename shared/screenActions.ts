@@ -998,6 +998,7 @@ const NEW_ACTS: NewAct[] = [
   { id: 'smart-cut.view-layout', en: 'Cloth layout', hi: 'कपड़े पर लेआउट', aliases: ['layout dikhao', 'show layout'], screen: 'smart-cut', dv: 'cut-view-layout' },
   { id: 'smart-cut.view-print', en: 'Print pages', hi: 'प्रिंट पेज', aliases: ['print pages', 'pages dikhao'], screen: 'smart-cut', dv: 'cut-view-print' },
   { id: 'smart-cut.print', en: 'Print full size', hi: 'पूरे नाप का प्रिंट', aliases: ['print karo', 'print full size', 'pattern print karo'], screen: 'smart-cut', dv: 'cut-print' },
+  { id: 'smart-cut.print-tab', en: 'Print these pages', hi: 'ये पेज प्रिंट करो', aliases: ['print these pages', 'ye page print karo'], screen: 'smart-cut', dv: 'cut-print-tab' },
   { id: 'smart-cut.listen', en: 'Say the cloth to buy', hi: 'कितना कपड़ा, सुनाओ', aliases: ['sunao', 'read it out'], screen: 'smart-cut', dv: 'cut-listen' },
   // Design Lock
   { id: 'design-lock.words', en: 'Describe the design', hi: 'डिज़ाइन बताइए', aliases: ['design likho'], screen: 'design-lock', dv: 'dl-words' },

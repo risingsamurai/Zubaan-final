@@ -153,7 +153,7 @@ export const SmartCut: React.FC<{ speak: (line: string) => Promise<void> }> = ({
           </div>
           {view === 'pattern' && <PatternView plan={plan} L={L} />}
           {view === 'layout' && <LayoutView plan={plan} L={L} />}
-          {view === 'print' && <PrintPreview sheet={sheet} L={L} />}
+          {view === 'print' && <PrintPreview sheet={sheet} plan={plan} L={L} onPrint={doPrint} />}
         </div>
       </div>
       {printing && typeof document !== 'undefined' && createPortal(<PrintSheets sheet={sheet} plan={plan} L={L} />, document.body)}
@@ -280,18 +280,27 @@ const PrintSheets: React.FC<{ sheet: Sheet; plan: CutPlan; L: 'en' | 'hi' }> = (
   </div>
 );
 
-const PrintPreview: React.FC<{ sheet: Sheet; L: 'en' | 'hi' }> = ({ sheet }) => (
+// The Print pages tab: the very pages that print (the same art: pieces with their names, cut/stitch lines, fold, grain and
+// the 5 cm test square), laid out at real scale across the A4 sheets, with each sheet's number, a legend and Print.
+const PrintPreview: React.FC<{ sheet: Sheet; plan: CutPlan; L: 'en' | 'hi'; onPrint: () => void }> = ({ sheet, plan, L, onPrint }) => (
   <div className="sc-fig" data-testid="cut-print-preview">
-    <svg viewBox={`-6 -6 ${sheet.cols * A4.w + 12} ${sheet.rows * A4.h + 12}`} className="sc-svg sc-svg-print" role="img" aria-label={pick('A4 pages', 'A4 pages')}>
+    <svg viewBox={`-6 -6 ${sheet.cols * A4.w + 12} ${sheet.rows * A4.h + 12}`} className="sc-svg sc-svg-print" role="img" aria-label={pick('A4 pages at real scale', 'A4 pages, asli naap')} style={{ background: '#fff' }}>
       {Array.from({ length: sheet.rows }).flatMap((_, r) => Array.from({ length: sheet.cols }).map((__, c) => (
-        <g key={`${r}-${c}`}>
-          <rect x={c * A4.w + 2} y={r * A4.h + 2} width={A4.w - 4} height={A4.h - 4} fill="#f8fafc" stroke="#94a3b8" strokeWidth={1.5} rx={3} />
-          <text x={c * A4.w + A4.w / 2} y={r * A4.h + A4.h / 2} textAnchor="middle" fontSize={40} fill="#cbd5e1" fontWeight={700}>{tileName(c, r)}</text>
+        <g key={`${r}-${c}`} data-testid="cut-print-page">
+          <rect x={c * A4.w} y={r * A4.h} width={A4.w} height={A4.h} fill="#fff" stroke="#94a3b8" strokeWidth={1} strokeDasharray="4 3" />
+          <text x={c * A4.w + A4.w - 5} y={r * A4.h + A4.h - 5} textAnchor="end" fontSize={9} fill="#64748b" fontWeight={700}>{tileName(c, r)} · {r * sheet.cols + c + 1}/{sheet.cols * sheet.rows}</text>
         </g>
       )))}
-      {sheet.pieces.map(({ p, x, y }) => <path key={p.id} d={path(p.cut.map(([a, b]) => [a + x, b + y] as Pt))} fill="none" stroke="#0f172a" strokeWidth={1.6} />)}
-      <rect x={10} y={30} width={50} height={50} fill="none" stroke="#ef4444" strokeWidth={1.5} />
+      <SheetArt sheet={sheet} plan={plan} L={L} />
     </svg>
-    <p className="zb-sub">{pick(`${sheet.cols * sheet.rows} A4 sheets at 100% scale. The red square on A1 is 5 cm: measure it before cutting.`, `${sheet.cols * sheet.rows} A4 page, 100% scale par. A1 par laal chaukor 5 cm ka hai: kaatne se pehle naapiye.`)}</p>
+    <ul className="sc-legend" data-testid="cut-print-legend" style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: 12, margin: '8px 0', listStyle: 'none', padding: 0 }}>
+      <li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" strokeWidth="2" /></svg> {pick('cut line', 'kaatne ki line')}</li>
+      <li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" strokeWidth="1" strokeDasharray="4 3" /></svg> {pick('stitch line', 'silai ki line')}</li>
+      <li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" strokeWidth="3" strokeDasharray="8 3" /></svg> {pick('place on fold', 'tah par rakhiye')}</li>
+      <li><svg width="28" height="8" aria-hidden="true"><path d="M2,4H26M22,1L26,4L22,7M6,1L2,4L6,7" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg> {pick('grain (along the cloth)', 'kapde ki seedh')}</li>
+      <li><svg width="10" height="10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="none" stroke="currentColor" /></svg> {pick('5 cm test square', '5 cm test chaukor')}</li>
+    </ul>
+    <p className="zb-sub">{pick(`${sheet.cols * sheet.rows} A4 sheets at 100% scale. Measure the 5 cm square on sheet A1 before cutting.`, `${sheet.cols * sheet.rows} A4 page, 100% scale par. Kaatne se pehle A1 par 5 cm chaukor naapiye.`)}</p>
+    <button type="button" className="zb-btn zb-btn-primary" data-voice="cut-print-tab" data-testid="cut-print-tab" onClick={onPrint}>{pick('Print these pages', 'Ye page print karo')}</button>
   </div>
 );
