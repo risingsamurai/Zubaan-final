@@ -97,7 +97,8 @@ async function overlaps(page: Page, sels: string[]) {
   const postJson = async (p: string, body: unknown) => (await fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
   const d = await postJson('/api/drafts', { customer_name: 'Design Test', item: '2 shirt', total_amount: 1600, advance_paid: 500 });
   if (d?.draft_id) await postJson(`/api/drafts/${d.draft_id}/confirm`, {});
-  const b = await chromium.launch();
+  // a fake mic: in the default Gemini-only mode the Live session needs one (headless has none, so Live never connects)
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   for (const { w, h } of SIZES) {
     const label = `${w}×${h}`;
     const page = await (await b.newContext({ viewport: { width: w, height: h } })).newPage();
@@ -109,7 +110,10 @@ async function overlaps(page: Page, sels: string[]) {
     check('home: one row per FEATURES_CHECK feature, plus Live Brain and Memory', rows.length === featureRows + 2 && ['live-brain', 'memory'].every((x) => rows.some((r) => r.id === x)), `${rows.length} rows, ${featureRows} check rows`);
     check('home: every row opens by voice (nav-<screen> or home-feature-<id>)', rows.every((r) => /^(nav-|home-feature-)/.test(r.v)));
     const firstProgress = rows.findIndex((r) => r.st === 'progress');
-    check('home: working rows first (Promise Ledger, Daily Hisaab, Baatcheet ...), then in progress', rows.slice(0, 3).map((r) => r.id).join(',') === 'ledger,daily-hisaab,baatcheet' && firstProgress > 0 && rows.slice(firstProgress).every((r) => r.st === 'progress'));
+    // Records is first on purpose (the timestamped record), then the other working rows (Promise Ledger, Daily Hisaab,
+    // Baatcheet in that order), then the in-progress rows
+    const at = (id: string) => rows.findIndex((r) => r.id === id);
+    check('home: Records first, working rows next (Promise Ledger, Daily Hisaab, Baatcheet ...), then in progress', rows[0]?.id === 'records' && at('ledger') > 0 && at('ledger') < at('daily-hisaab') && at('daily-hisaab') < at('baatcheet') && rows.slice(0, firstProgress < 0 ? rows.length : firstProgress).every((r) => r.st === 'working') && firstProgress > 0 && rows.slice(firstProgress).every((r) => r.st === 'progress'), rows.slice(0, 4).map((r) => r.id).join(','));
     check('home: in-progress rows say IN PROGRESS', (await page.locator('[data-testid="home-feature-row"][data-status="progress"] .zr-wip').count()) === rows.length - firstProgress);
     check('home: architecture section below the rows', (await page.locator('[data-testid="home-architecture"]').count()) === 1);
     const tHome = await biggestText(page);
@@ -129,7 +133,9 @@ async function overlaps(page: Page, sels: string[]) {
     check('/command: labels never break mid-word', broken.length === 0, broken.slice(0, 5).join(', '));
 
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('zubaan:command-say', { detail: { text: 'Promise Ledger kholo' } })));
-    await page.waitForTimeout(2500);
+    // the circles come from the real step events (Gemini connects, calls the tool, the steps run)
+    await page.locator('[data-testid="cmd-orbit"]').first().waitFor({ timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
     const orbit = await page.locator('[data-testid="cmd-orbit"]').count();
     check('/command: at most 4 step circles', orbit > 0 && orbit <= 4, String(orbit));
     const sheet = w < 1024 ? ['[data-testid="command-panel"]'] : [];
