@@ -605,3 +605,18 @@ Backup before migration 017: /home/user/zubaan-backups/pre-features8-* (containe
 - Also passing: shared 1355, server 388 (+3 skipped), voice coverage 100%, smoke 345/345, test-share 12/12, test-order-card 49/49, npm run build.
 - Not checked: a real phone on the Wi-Fi link; the customer page language was not changed (only the WhatsApp fallback).
 - **Next step**: restart your 4000/4100 servers yourself (the build is done).
+
+## 13 Dec (finale, 11:38–12:45): items 1–10 (own port 4523, temp DB copy; never 4000/4100). Not pushed.
+- 1 One voice + modes: accessState.deviceSay goes to the Gemini speaker in gemini_only (text only if she is not connected), never speechSynthesis; access modes are mutually exclusive; off removes the saved setting. scripts/test-one-voice.ts 9/9. Not changed: the customer-facing pages (ShopPublicPage, DesignLinkPage) still use the phone's own voice: there is no Gemini session on a customer's phone.
+- 2 English stays English: Picture Bill buttons/default item follow the app language; the customer's bill uses their saved language, else the app language; code-answered commands (Smart Cut, access, QR …) reply in the app language. scripts/test-lang-return.ts 7/7.
+- 3 WhatsApp: no window.open after a spoken yes; the Open WhatsApp link (a real wa.me <a target=_blank>) is shown ready for the owner's tap; Design Lock and worker links use phoneBaseUrl (share tunnel, else Wi-Fi IP). test-gemini-only all passed. Not done: the link card's own wa.me text after an order is still the old fixed Roman-Hindi line (prepareWhatsApp's message is used by the voice flow).
+- 4 Smart Cut Print pages: the tab shows the printed sheets (pieces with names, cut/stitch, fold, grain, 5 cm square), sheet numbers, legend, Print button. scripts/test-cut-print.ts 6/6.
+- 5 Picture Bill camera: NOT done.
+- 6 Blindfold: only the Gemini voice (item 1) and 1.5x louder playback with a soft limiter. NOT done: camera frames to Live.
+- 7 Head Control: 60% slower cursor + moving average + dead zone, nod = click / yes, shake = no, 1.2 s cooldown, tick, sensitivity slider (default 0.6, saved). shared/headNod.test.ts 5/5, scripts/test-head-control.ts 4/4. Not checked with a real face.
+- 8 Sign mode in Deaf Mode: NOT started.
+- 9 Go home: shared/goHome.ts fast path (en/hi/kn/mr) + Live tool nav_home; exits /command; a pending order asks "Leave it?" (yes → cancelled via the existing cancel, home; no → stays). scripts/test-go-home.ts 11/11 (key).
+- 10 Panel scroll: scroll down/up/top/bottom by voice (shared/scrollWords.ts fast path + ui_scroll on the panel in front), Deaf captions clamp inside the panel, caption layer above the pill. scripts/test-panel-scroll.ts 16/16.
+- User Mode (Zubaan Promise, Bazaar, Saathi Mode): NOT started (arrived after the 12:45 time box could fit it).
+- Suites after item 10: shared 1364, server 388 (+3 skipped), voice coverage 100%, test-design all passed, test-pill-overlap all passed, npm run build OK.
+- **Next step**: restart your 4000 server (build done). Then User Mode Phase 1 from the brief (back up the DBs to D:\zubaan-backups\pre-usermode-<datetime> first).
