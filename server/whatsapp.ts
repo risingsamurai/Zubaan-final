@@ -2,7 +2,8 @@
 // order's customer link. Nothing is sent here: the app opens WhatsApp only after the owner's yes, and the owner presses
 // send inside WhatsApp. Links never use localhost: with no public address the message goes without the link and says so.
 import crypto from 'node:crypto';
-import { db } from './db.js';
+import os from 'node:os';
+import { db, getOwnerSetting } from './db.js';
 import { normalisePhone, customerLine, numericDate, isInterpLang } from '@zubaan/shared';
 
 export interface WhatsAppDraft {
@@ -28,6 +29,21 @@ const isLocal = (u: string) => /^(https?:\/\/)?(localhost|127\.0\.0\.1|0\.0\.0\.
 export function publicBaseUrl(env: NodeJS.ProcessEnv = process.env): string | null {
   const b = String(env.PUBLIC_BASE_URL || '').trim().replace(/\/$/, '');
   return b && !isLocal(b) ? b : null;
+}
+
+/** The laptop's Wi-Fi / hotspot address (a private IPv4), for links a phone on the same network can open. */
+export function lanBaseUrl(env: NodeJS.ProcessEnv = process.env): string | null {
+  if (env.ZUBAAN_LAN_LINKS === '0') return null; // links only through the share address
+  const port = Number(env.PORT) || 4000;
+  const all = Object.values(os.networkInterfaces()).flat().filter((a): a is os.NetworkInterfaceInfo => Boolean(a && a.family === 'IPv4' && !a.internal));
+  const priv = all.filter((a) => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address));
+  const pick = priv.find((a) => a.address.startsWith('192.168.')) || priv[0];
+  return pick ? `http://${pick.address}:${port}` : null;
+}
+
+/** The address customer links use, best first: the npm run share tunnel / PUBLIC_BASE_URL, else the laptop's Wi-Fi IP. */
+export function phoneBaseUrl(env: NodeJS.ProcessEnv = process.env): string | null {
+  return publicBaseUrl(env) || lanBaseUrl(env);
 }
 
 const rs = (n: unknown) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -73,12 +89,13 @@ export function prepareWhatsApp(ownerId: number, commitmentId: number, env: Node
   const cust = c.customer_id
     ? db.prepare('SELECT phone, language, preferred_lang FROM customers WHERE id = ?').get(c.customer_id) as any
     : db.prepare('SELECT phone, language, preferred_lang FROM customers WHERE owner_id = ? AND name = ? ORDER BY id DESC LIMIT 1').get(ownerId, c.customer_name) as any;
-  const pref = String(cust?.preferred_lang || cust?.language || 'hi');
+  // the customer's language; none set: the app language (English by default)
+  const pref = String(cust?.preferred_lang || cust?.language || getOwnerSetting('app_language', ownerId) || 'en-IN');
   // a customer language set by the interpreter (preferred_lang ta, te, ...) gets the CUSTOMER_LINES message; hi/en as before
   const code = pref.toLowerCase().split(/[-_]/)[0];
   const lang: string = pref.toLowerCase().startsWith('en') ? 'en' : (isInterpLang(code) && code !== 'hi' ? code : 'hi');
   const phone = normalisePhone(String(cust?.phone || '')) || null;
-  const base = publicBaseUrl(env);
+  const base = phoneBaseUrl(env);
   let link: string | null = null;
   if (base) {
     let row = db.prepare("SELECT token FROM guest_tokens WHERE scope_type = 'commitment' AND scope_id = ? ORDER BY id DESC LIMIT 1").get(c.id) as { token: string } | undefined;

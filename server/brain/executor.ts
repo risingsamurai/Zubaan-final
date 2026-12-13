@@ -11,7 +11,7 @@ import { buildVisual } from './visual.js';
 import { rememberPayload, findMemory, memoryVisual, suggestionsFor } from '../memory.js';
 import { basicSearch, resolveReferenceSync } from '../search/meaning.js';
 import { searchStepResult, resolveStepResult, STEP_RESULTS } from '../search/present.js';
-import { prepareWhatsApp, phoneFromWords, publicBaseUrl } from '../whatsapp.js';
+import { prepareWhatsApp, phoneFromWords, publicBaseUrl, phoneBaseUrl } from '../whatsapp.js';
 import { QR_TEXT } from '@zubaan/shared';
 import { VoiceNoteError, answerVoiceNote, proposeVoiceNote, pickNote } from '../voiceNotes.js';
 import { BillError, latestCheck, proposeBillSave, proposeBillRisk, billSupplierMessage } from '../bills.js';
@@ -121,7 +121,7 @@ export function executePlan(
       const sel = execCtx?.selectedCommitmentId ?? null;
       const row = db.prepare(`SELECT g.token, c.id, c.customer_name, c.status FROM guest_tokens g JOIN commitments c ON c.id = g.scope_id
         WHERE g.scope_type = 'commitment' AND c.owner_id = ? ${sel ? 'AND c.id = ?' : ''} ORDER BY g.id DESC LIMIT 1`).get(...(sel ? [ownerId, sel] : [ownerId])) as { token: string; id: number; customer_name: string; status: string } | undefined;
-      const base = publicBaseUrl();
+      const base = phoneBaseUrl(); // the share tunnel, else the laptop's Wi-Fi IP (the card says: same Wi-Fi)
       const line = !row ? T.none : !base ? T.local : T.shown;
       report.results.push({ step, success: !!row && !!base, action_type: 'ui', executed_immediately: true,
         result_data: { client_action: 'qr_show', link: row && base ? `${base}/c/${row.token}` : null, token: row?.token || null, commitment_id: row?.id || null, customer_name: row?.customer_name || null, status: row?.status || null, problem: !row ? 'no_link' : !base ? 'no_public_url' : null },

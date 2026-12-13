@@ -1,6 +1,7 @@
 import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
+import { linkCardText, linkBaseKind, linkBaseNote } from '@zubaan/shared';
 import { TranscriptStrip } from '../ui/TranscriptStrip';
 import type { SessionState, Language, RouterResult, PartialDraftResult } from '@zubaan/shared';
 import {
@@ -854,7 +855,8 @@ export const App: React.FC = () => {
       setPillCaption(t(language).confirmed);
       fetchStats();
       if (data.executed_proposal.token) {
-        const baseUrl = publicBaseUrl || window.location.origin;
+        // the address a phone can open, asked now (npm run share may have started since): share tunnel, else Wi-Fi IP
+        const baseUrl = (await fetch('/api/config').then((r) => r.json()).then((c) => c?.link_base as string | undefined).catch(() => undefined)) || publicBaseUrl || window.location.origin;
         const guestUrl = `${baseUrl}/c/${data.executed_proposal.token}`;
         const waUrl = `https://wa.me/?text=${encodeURIComponent(
           `Namaste, aapka order confirm ho gaya hai. Vivaran: ${guestUrl}`
@@ -2550,7 +2552,8 @@ export const App: React.FC = () => {
       setLinkStatusSent(false);
 
       if (data.result?.token) {
-        const baseUrl = publicBaseUrl || window.location.origin;
+        // the address a phone can open, asked now (npm run share may have started since): share tunnel, else Wi-Fi IP
+        const baseUrl = (await fetch('/api/config').then((r) => r.json()).then((c) => c?.link_base as string | undefined).catch(() => undefined)) || publicBaseUrl || window.location.origin;
         const guestUrl = `${baseUrl}/c/${data.result.token}`;
         const waUrl = `https://wa.me/?text=${encodeURIComponent(
           `Namaste, aapka order record ho gaya hai: ${guestUrl}`
@@ -3037,7 +3040,7 @@ export const App: React.FC = () => {
         <div className="fixed top-28 right-6 z-50 bg-[#161616] text-white p-4 rounded-xl shadow-2xl max-w-sm border border-[#333333] animate-fadeIn">
           <div className="flex justify-between items-center mb-1.5">
             <span className="text-xs font-mono uppercase text-gray-400 tracking-wider">
-              {tx("Customer Link Ready")}
+              {linkCardText('ready', language)}
             </span>
             <button
               onClick={() => { setLastCreatedSendLink(null); setQrBig(false); }}
@@ -3050,7 +3053,7 @@ export const App: React.FC = () => {
 
           <div className="mb-2">
             <span className={`text-xs font-mono px-2 py-0.5 rounded ${linkStatusSent ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800'}`}>
-              {linkStatusSent ? `✓ ${tx('Customer ko bheja gaya')}` : tx('Customer ko abhi bheja nahi')}
+              {linkStatusSent ? `✓ ${linkCardText('sent', language)}` : linkCardText('notSent', language)}
             </span>
           </div>
 
@@ -3060,11 +3063,10 @@ export const App: React.FC = () => {
             {lastCreatedSendLink.link}
           </p>
 
-          {(lastCreatedSendLink.link.includes('localhost') || lastCreatedSendLink.link.includes('127.0.0.1')) && (
-            <p className="text-xs text-amber-400 font-medium mb-3">
-              {tx("Ye link sirf is computer par chalega")}
-            </p>
-          )}
+          {/* where a phone can open it: the share tunnel (any phone), the Wi-Fi IP (same Wi-Fi/hotspot) or localhost (run npm run share) */}
+          <p className={`text-xs font-medium mb-3 ${linkBaseKind(lastCreatedSendLink.link) === 'share' ? 'text-emerald-300' : 'text-amber-400'}`} data-testid="link-base-note" data-kind={linkBaseKind(lastCreatedSendLink.link)}>
+            {linkBaseNote(lastCreatedSendLink.link, language)}
+          </p>
 
           <div className="flex flex-wrap gap-2 pt-1">
             <button
@@ -3072,7 +3074,7 @@ export const App: React.FC = () => {
                 try {
                   await navigator.clipboard.writeText(lastCreatedSendLink.link);
                   setLinkStatusSent(true);
-                  setPillCaption('Link copy ho gaya');
+                  setPillCaption(linkCardText('copied', language));
                 } catch {
                   setPillCaption('Pulsing button dabayein');
                 }
@@ -3080,7 +3082,7 @@ export const App: React.FC = () => {
               data-voice="pl-copy-link"
               className="px-3 py-1.5 bg-[#262626] hover:bg-[#333] text-white text-xs font-mono rounded"
             >
-              {tx("Link Copy Karo")}
+              {linkCardText('copy', language)}
             </button>
 
             <a
@@ -3091,7 +3093,7 @@ export const App: React.FC = () => {
               className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded flex items-center gap-1"
               data-voice="pl-whatsapp"
             >
-              {tx("WhatsApp Kholo")}
+              {linkCardText('whatsapp', language)}
             </a>
           </div>
         </div>

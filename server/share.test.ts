@@ -80,7 +80,9 @@ describe('scan-to-confirm QR', () => {
   const qr = (said: string, ctx: object = {}) => (executePlan({ steps: [{ tool: 'show_qr', args: {} }], language: 'en' } as any, said, O, ctx as any) as any).results[0];
   it('needs a public address; never shows a localhost link', () => {
     process.env.PUBLIC_BASE_URL = 'http://localhost:4000';
+    process.env.ZUBAAN_LAN_LINKS = '0'; // no Wi-Fi address either
     const r = qr('show the QR');
+    delete process.env.ZUBAAN_LAN_LINKS;
     expect(r.result_data).toMatchObject({ client_action: 'qr_show', link: null, problem: 'no_public_url' });
     expect(r.spoken_reply).toContain('npm run share');
   });

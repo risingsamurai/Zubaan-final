@@ -82,3 +82,4 @@ export * from './smartCut.js';
 export * from './designLock.js';
 export * from './pictureBill.js';
 export * from './access.js';
+export { linkCardText, linkBaseKind, linkBaseNote, type LinkCardKey, type LinkBaseKind } from './linkCard.js';

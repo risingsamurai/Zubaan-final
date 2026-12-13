@@ -2,7 +2,7 @@
 // never localhost, the number comes from the owner's own words, and nothing is saved or sent by send_to_customer.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { db, initDb } from './db.js';
-import { prepareWhatsApp, phoneFromWords, publicBaseUrl, whatsAppMessage } from './whatsapp.js';
+import { prepareWhatsApp, phoneFromWords, publicBaseUrl, whatsAppMessage, lanBaseUrl, phoneBaseUrl } from './whatsapp.js';
 import { executePlan } from './brain/executor.js';
 
 const OWNER = 53;
@@ -39,11 +39,17 @@ describe('message', () => {
   });
   it('never a localhost link: no public address → message without the link, flagged', () => {
     expect(publicBaseUrl({ PUBLIC_BASE_URL: 'http://localhost:4000' } as any)).toBeNull();
-    const d = prepareWhatsApp(OWNER, meena, { PUBLIC_BASE_URL: 'http://127.0.0.1:4000' } as any)!;
+    const d = prepareWhatsApp(OWNER, meena, { PUBLIC_BASE_URL: 'http://127.0.0.1:4000', ZUBAAN_LAN_LINKS: '0' } as any)!;
     expect(d.link).toBeNull();
     expect(d.link_problem).toBe('no_public_address');
     expect(d.message).not.toMatch(/localhost|127\.0\.0\.1|\/c\//);
     expect(whatsAppMessage('en', { name: 'A', item: '', total: 1, advance: 0, balance: 1, delivery: null, shop: 'S' }, null)).not.toMatch(/http/);
+  });
+  it('no share address: the laptop Wi-Fi IP (a private address, never localhost) when there is one', () => {
+    const lan = lanBaseUrl({ PORT: '4567' } as any);
+    if (lan) expect(lan).toMatch(/^http:\/\/(192\.168|10|172\.(1[6-9]|2\d|3[01]))\.[\d.]+:4567$/);
+    expect(phoneBaseUrl({ PUBLIC_BASE_URL: 'https://x.trycloudflare.com' } as any)).toBe('https://x.trycloudflare.com');
+    expect(phoneBaseUrl({ ZUBAAN_LAN_LINKS: '0' } as any)).toBeNull();
   });
 });
 

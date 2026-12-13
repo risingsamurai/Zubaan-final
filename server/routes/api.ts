@@ -15,7 +15,7 @@ import { geminiTranslate, ANUVAAD_ERRORS } from '../providers/geminiTranslate.js
 import { isAnuvaadLang } from '@zubaan/shared';
 import { computeRisks } from '../risk.js';
 import { chainParts, riskDetails, unlinkedLateParts } from '../chain.js';
-import { prepareWhatsApp } from '../whatsapp.js';
+import { prepareWhatsApp, phoneBaseUrl } from '../whatsapp.js';
 import { orderClips, saveOwnerClip, ClipError } from '../clips.js';
 import { disputeViews } from '../disputeView.js';
 import { answerShopQuestion, collectedInRange, entriesInRange } from '../shopQueries.js';
@@ -226,6 +226,8 @@ apiRouter.get('/config', (req, res) => {
     voice_mode: voiceMode(),
     // the ONE app language (screen text + her voice), saved per owner; English when never chosen
     app_language: getOwnerSetting('app_language') || 'en-IN',
+    // customer links: the npm run share tunnel / PUBLIC_BASE_URL, else the laptop's Wi-Fi IP (null: only localhost)
+    link_base: phoneBaseUrl(),
     live_voice: process.env.GEMINI_BROWSER_LIVE_VOICE || LIVE_BROWSER_VOICE_DEFAULT,
     has_sarvam: Boolean(process.env.SARVAM_API_KEY),
     has_wispr: Boolean(process.env.WISPR_API_KEY),
@@ -903,7 +905,8 @@ apiRouter.post('/drafts/:id/confirm', (req, res) => {
 });
 
 function getPublicUrl(req: Request, path: string): string {
-  const base = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+  // phones first: the npm run share tunnel / PUBLIC_BASE_URL, else the laptop's Wi-Fi IP; localhost only if nothing else exists
+  const base = phoneBaseUrl() || `${req.protocol}://${req.get('host')}`;
   return `${base.replace(/\/$/, '')}${path}`;
 }
 

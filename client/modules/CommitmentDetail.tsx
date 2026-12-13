@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Icon } from '../ui/Icon';
-import { tx, getUiLang, orderStatusUi } from '@zubaan/shared';
+import { tx, getUiLang, orderStatusUi, linkCardText, linkBaseKind, linkBaseNote } from '@zubaan/shared';
 
 interface CommitmentDetailProps {
   commitmentId: number;
@@ -315,20 +315,23 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-xs uppercase text-gray-400 tracking-wider">
-              {tx("Customer Link (Grahak ki zubaan sunne ke liye)")}
+              {linkCardText('linkTitle', getUiLang())}
             </span>
             <span className={`text-xs ${linkSent ? 'text-emerald-400' : 'text-gray-500'}`}>
-              {linkSent ? tx('Bheja gaya') : tx('Abhi bheja nahi')}
+              {linkSent ? linkCardText('sent', getUiLang()) : linkCardText('notSent', getUiLang())}
             </span>
           </div>
 
           <p className="mt-2 text-xs font-mono text-gray-300 break-all select-all">
-            {commitment.link || tx('Link ban raha hai...')}
+            {commitment.link || linkCardText('making', getUiLang())}
           </p>
 
+          {commitment.link && !isLocalhostLink && (
+            <p className={`mt-2 text-xs ${linkBaseKind(commitment.link) === 'share' ? 'text-emerald-300' : 'text-amber-400'}`} data-testid="link-base-note">{linkBaseNote(commitment.link, getUiLang())}</p>
+          )}
           {isLocalhostLink && (
             <div className="mt-2 text-xs text-amber-400 flex flex-wrap items-center justify-between gap-2">
-              <span>{tx("Ye link sirf is computer par chalega (Localhost)")}</span>
+              <span>{linkBaseNote(commitment.link, getUiLang())}</span>
               {onOpenSettings && (
                 <button
                   onClick={onOpenSettings}
@@ -347,7 +350,7 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
               data-voice="pl-copy-link"
               className="px-3.5 py-1.5 bg-[#2a2a2a] hover:bg-[#333333] text-white text-xs rounded flex items-center gap-1.5 transition"
             >
-              {linkCopied ? tx('Link copy ho gaya') : tx('Link Copy Karo')}
+              {linkCopied ? linkCardText('copied', getUiLang()) : linkCardText('copy', getUiLang())}
             </button>
 
             <button
@@ -355,7 +358,7 @@ export const CommitmentDetail: React.FC<CommitmentDetailProps> = ({
               data-voice="pl-whatsapp"
               className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded flex items-center gap-1.5 transition"
             >
-              {tx("WhatsApp kholo (bhejo:")}{' '}{commitment.customer_name})
+              {linkCardText('whatsapp', getUiLang())} ({commitment.customer_name})
             </button>
 
             <button
