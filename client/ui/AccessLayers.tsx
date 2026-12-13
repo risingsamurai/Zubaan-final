@@ -7,7 +7,9 @@
 //  • No-Text Mode: a picture menu (no words), each tile says its name aloud.
 // UI only: nothing here writes, and the camera frames never leave the browser.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { actionRegistry, headPose, headPointer, FaceGestures, DwellTimer, DEFAULT_GAIN, type HeadCalib, type Lm } from '@zubaan/shared';
+import { actionRegistry, headPose, headPointer, FaceGestures, DwellTimer, DEFAULT_GAIN, PointerSmoother, HeadNodShake, clampSensitivity, HEAD_SENSITIVITY_DEFAULT, type HeadCalib, type Lm } from '@zubaan/shared';
+const HC_SENS_KEY = 'zubaan.headcontrol.sensitivity';
+const readSens = () => { try { return clampSensitivity(localStorage.getItem(HC_SENS_KEY) ?? HEAD_SENSITIVITY_DEFAULT); } catch { return HEAD_SENSITIVITY_DEFAULT; } };
 import { Icon } from './Icon';
 import { voiceBus } from '../voice/bus';
 import { DATA_CHANGED_EVENT } from '../voice/dataChanged';
@@ -146,6 +148,10 @@ const HeadControlLayer: React.FC = () => {
   const [state, setState] = useState<'starting' | 'centre' | 'on' | 'error'>('starting');
   const [problem, setProblem] = useState('');
   const [target, setTarget] = useState('');
+  // sensitivity (default low): scales how far the head moves the cursor; saved on this device
+  const [sens, setSens] = useState(readSens);
+  const sensRef = useRef(sens);
+  const [nodTick, setNodTick] = useState('');
   const recentre = useCallback(() => { calib.current = null; samples.current = []; setState('centre'); }, []);
 
   useEffect(() => {
@@ -161,7 +167,8 @@ const HeadControlLayer: React.FC = () => {
       await attachVideo(v, cr.stream);
       setState('centre');
       const gestures = new FaceGestures(); const dwell = new DwellTimer(1600);
-      let sx = window.innerWidth / 2, sy = window.innerHeight / 2; let lastT = -1;
+      let smooth = new PointerSmoother(window.innerWidth / 2, window.innerHeight / 2); const nod = new HeadNodShake(); let lastT = -1;
+      let nodTarget: HTMLElement | null = null; // the item highlighted when the nod began (the nod itself moves the head)
       const ids = new WeakMap<HTMLElement, number>(); let seq = 0;
       frameLoop((t) => {
         if (!v.videoWidth || v.currentTime === lastT) return;
@@ -175,12 +182,16 @@ const HeadControlLayer: React.FC = () => {
           if (samples.current.length >= 15) {
             const n = samples.current.length;
             calib.current = { yaw: samples.current.reduce((s, p) => s + p.yaw, 0) / n, pitch: samples.current.reduce((s, p) => s + p.pitch, 0) / n, ...DEFAULT_GAIN };
+            smooth = new PointerSmoother(window.innerWidth / 2, window.innerHeight / 2);
             setState('on');
           }
           return;
         }
-        const p = headPointer(pose, calib.current);
-        sx += (p.x * window.innerWidth - sx) * 0.35; sy += (p.y * window.innerHeight - sy) * 0.35;
+        const c0 = calib.current; const k = sensRef.current;
+        const p = headPointer(pose, { ...c0, gainX: c0.gainX * k, gainY: c0.gainY * k });
+        // calmer cursor: 60% slower follow, moving average and a dead zone
+        const { x: sx, y: sy } = smooth.update(p.x * window.innerWidth, p.y * window.innerHeight);
+        const gesture = nod.update(pose.pitch - c0.pitch, pose.yaw - c0.yaw, t);
         if (dot.current) dot.current.style.transform = `translate(${sx.toFixed(0)}px, ${sy.toFixed(0)}px)`;
         const hit = (document.elementFromPoint(sx, sy) as HTMLElement | null)?.closest(CLICKABLE) as HTMLElement | null;
         const el = hit && !hit.closest('.hc-ignore') ? hit : null;
@@ -193,7 +204,17 @@ const HeadControlLayer: React.FC = () => {
         const prog = Math.max(gestures.progress(t), dwell.progress(t));
         if (ring.current) ring.current.style.strokeDasharray = `${(prog * 101).toFixed(1)} 101`;
         const press = (x: HTMLElement) => { x.focus?.(); if (!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)) x.click(); try { navigator.vibrate?.(30); } catch { /* */ } };
-        if (ev === 'yes') {
+        if (pose.pitch - c0.pitch < 0.03) nodTarget = marked; // remember the item before the head dips
+        if (gesture) {
+          // a proposal waits: nod = yes, shake = no; otherwise a nod presses the highlighted item (one gesture = one action)
+          const yes = document.querySelector('[data-voice="confirm-yes"]') as HTMLElement | null;
+          const no = document.querySelector('[data-voice="confirm-no"]') as HTMLElement | null;
+          const waiting = Boolean(yes && yes.offsetParent !== null);
+          if (gesture === 'nod') { if (waiting) press(yes!); else if (nodTarget) press(nodTarget); }
+          if (gesture === 'shake' && waiting && no) press(no);
+          setNodTick(gesture === 'nod' ? pick('✓ nod', '✓ haan (sir)') : pick('✕ shake', '✕ nahi (sir)'));
+          window.setTimeout(() => setNodTick(''), 900);
+        } else if (ev === 'yes') {
           const yes = document.querySelector('[data-voice="confirm-yes"]') as HTMLElement | null;
           if (yes && yes.offsetParent !== null) press(yes); else if (el) press(el);
         } else if ((ev === 'tap' || dwellFire) && el) press(el);
@@ -213,6 +234,11 @@ const HeadControlLayer: React.FC = () => {
           <b><Icon name="face" size={14} /> Head Control</b>
           <span data-testid="hc-state">{state === 'starting' ? pick('Starting the camera…', 'Camera chalu ho raha hai…') : state === 'centre' ? pick('Look at the middle of the screen…', 'Screen ke beech mein dekhiye…') : state === 'error' ? problem : target ? pick(`On: ${target}`, `Par: ${target}`) : pick('Turn your head to move', 'Sir ghumaiye')}</span>
         </div>
+        {nodTick && <span className="hc-nod" data-testid="hc-nod" role="status" style={{ color: '#4ade80', fontWeight: 700 }}>{nodTick}</span>}
+        <label className="hc-sens" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>{pick('Sensitivity', 'Sensitivity')}
+          <input type="range" min={0.3} max={1.5} step={0.1} value={sens} data-voice="hc-sensitivity" data-testid="hc-sensitivity" aria-label={pick('Head Control sensitivity', 'Head Control sensitivity')}
+            onChange={(e) => { const v = clampSensitivity(e.target.value); setSens(v); sensRef.current = v; try { localStorage.setItem(HC_SENS_KEY, String(v)); } catch { /* */ } }} />
+        </label>
         <button type="button" className="zb-btn" data-voice="hc-center" data-testid="hc-center" onClick={recentre}>{pick('Centre', 'Beech')}</button>
         <button type="button" className="zb-btn" data-voice="hc-stop" data-testid="hc-stop" onClick={() => setAccess('headcontrol', false)} aria-label={pick('Turn Head Control off', 'Head Control band')}><Icon name="x" size={14} /></button>
       </aside>

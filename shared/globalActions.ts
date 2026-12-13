@@ -146,6 +146,7 @@ export const GLOBAL_ACTIONS: VoiceAction[] = [
   { id: 'global.cmd-orb', labels: { en: 'New feature circle', hi: 'नया फ़ीचर' }, aliases: ['new feature circle'], category: 'global', consequential: false, dataVoiceId: 'cmd-orb' },
   // access layers drawn over every screen (Head Control pointer, No-Text picture menu, captions)
   { id: 'head-control.stop', labels: { en: 'Turn Head Control off', hi: 'हेड कंट्रोल बंद' }, aliases: ['head control band karo'], category: 'global', consequential: false, dataVoiceId: 'hc-stop' },
+  { id: 'head-control.sensitivity', labels: { en: 'Head Control sensitivity', hi: 'हेड कंट्रोल संवेदनशीलता' }, aliases: ['head control sensitivity'], category: 'global', consequential: false, dataVoiceId: 'hc-sensitivity' },
   { id: 'head-control.center', labels: { en: 'Centre the pointer', hi: 'पॉइंटर बीच में' }, aliases: ['center pointer', 'pointer beech mein'], category: 'global', consequential: false, dataVoiceId: 'hc-center' },
   { id: 'no-text.tile', labels: { en: 'Picture tile', hi: 'तस्वीर' }, aliases: ['picture tile'], category: 'global', consequential: false, dataVoiceId: 'nt-tile' },
   { id: 'no-text.open', labels: { en: 'Open the picture menu', hi: 'तस्वीर मेनू' }, aliases: ['picture menu', 'tasveer menu'], category: 'global', consequential: false, dataVoiceId: 'nt-open' },

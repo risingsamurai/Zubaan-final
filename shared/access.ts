@@ -191,3 +191,45 @@ export class DwellTimer {
   }
   progress(tMs: number): number { return !this.key || this.fired ? 0 : Math.min(1, (tMs - this.since) / this.ms); }
 }
+
+// ── Head Control: a calmer cursor and a reliable nod ──
+/** Sensitivity 0.3…1.5 (default low, 0.6): scales how far the head moves the cursor. */
+export const HEAD_SENSITIVITY_DEFAULT = 0.6;
+export const clampSensitivity = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1.5, Math.max(0.3, n)) : HEAD_SENSITIVITY_DEFAULT; };
+/** The cursor follows its target 60% slower than before (0.35 → 0.14 per frame), through a moving average of the last
+ *  targets, and a dead zone so a small head move does not move it. Positions in screen pixels. */
+export class PointerSmoother {
+  private xs: number[] = []; private ys: number[] = [];
+  x: number; y: number;
+  constructor(x: number, y: number, private n = 6, private follow = 0.14, private deadPx = 18) { this.x = x; this.y = y; }
+  update(tx: number, ty: number): { x: number; y: number } {
+    this.xs.push(tx); this.ys.push(ty);
+    if (this.xs.length > this.n) { this.xs.shift(); this.ys.shift(); }
+    const ax = this.xs.reduce((s, v) => s + v, 0) / this.xs.length; const ay = this.ys.reduce((s, v) => s + v, 0) / this.ys.length;
+    const dx = ax - this.x, dy = ay - this.y;
+    if (Math.hypot(dx, dy) > this.deadPx) { this.x += dx * this.follow; this.y += dy * this.follow; }
+    return { x: this.x, y: this.y };
+  }
+}
+export type HeadGesture = 'nod' | 'shake';
+/** Nod = the head goes down and comes back up within 0.9 s; shake = left and right (both sides) within 1.1 s.
+ *  Poses are relative to the calibrated centre. One gesture = one action: a 1.2 s cooldown after each. */
+export class HeadNodShake {
+  private downAt = -1; private left = -1; private right = -1; private coolUntil = 0;
+  constructor(private nodDown = 0.05, private nodBack = 0.02, private shakeYaw = 0.06) {}
+  update(dPitch: number, dYaw: number, t: number): HeadGesture | null {
+    if (t < this.coolUntil) return null;
+    if (dPitch > this.nodDown && this.downAt < 0) this.downAt = t;
+    if (this.downAt >= 0) {
+      if (t - this.downAt > 900) this.downAt = -1;
+      else if (dPitch < this.nodBack) { this.downAt = -1; this.coolUntil = t + 1200; this.left = this.right = -1; return 'nod'; }
+    }
+    if (dYaw < -this.shakeYaw) this.left = t;
+    if (dYaw > this.shakeYaw) this.right = t;
+    if (this.left >= 0 && this.right >= 0) {
+      if (Math.abs(this.left - this.right) < 1100 && Math.abs(dYaw) < this.shakeYaw) { this.left = this.right = -1; this.downAt = -1; this.coolUntil = t + 1200; return 'shake'; }
+      if (t - Math.min(this.left, this.right) > 1100) { if (this.left < this.right) this.left = -1; else this.right = -1; }
+    }
+    return null;
+  }
+}
