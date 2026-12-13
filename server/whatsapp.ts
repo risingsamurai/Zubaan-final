@@ -109,7 +109,7 @@ export function prepareWhatsApp(ownerId: number, commitmentId: number, env: Node
   const latin = lang !== 'hi'; // Hindi keeps its Devanagari fallbacks; every other language uses the English ones
   const shop = (db.prepare('SELECT name FROM owners WHERE id = ?').get(ownerId) as { name?: string } | undefined)?.name || (latin ? 'the shop' : 'दुकान');
   const name = String(c.customer_name || '').replace(/\s+ji$/i, '').trim() || (latin ? 'ji' : 'ग्राहक');
-  const message = whatsAppMessage(lang, { name, item: String(c.item || ''), total: Number(c.total_amount || 0), advance: Number(c.advance_paid || 0), balance: Number(c.balance || 0), delivery: c.delivery_date || null, shop }, link);
+  const message = whatsAppMessage(lang, { name, item: /^samaan$/i.test(String(c.item || '').trim()) ? '' : String(c.item || '') /* the default item name is not shown to the customer */, total: Number(c.total_amount || 0), advance: Number(c.advance_paid || 0), balance: Number(c.balance || 0), delivery: c.delivery_date || null, shop }, link);
   const digits = phone ? `91${phone.replace(/\D/g, '').slice(-10)}` : '';
   const text = encodeURIComponent(message);
   return {

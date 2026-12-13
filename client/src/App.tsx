@@ -2,7 +2,18 @@ import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
 import { setGeminiVoice } from '../voice/accessState';
-import { linkCardText, linkBaseKind, linkBaseNote, isGoHome, parseScrollWords, type ScrollDir } from '@zubaan/shared';
+import { linkCardText, linkBaseKind, linkBaseNote, isGoHome, parseScrollWords, orderSavedWaLine, type ScrollDir } from '@zubaan/shared';
+/** The WhatsApp link on the card after an order is saved: the server's code-made message (the customer's saved language,
+ *  else the app language; amounts by code); if that cannot be fetched, a short line in the app language. */
+async function cardWaLink(token: string | null | undefined, guestUrl: string, appLang: string): Promise<string> {
+  if (token) {
+    try {
+      const r = await fetch(`/api/whatsapp/by-token/${encodeURIComponent(token)}`);
+      if (r.ok) { const d = await r.json(); if (d?.wa_url && d?.link) return String(d.wa_url); }
+    } catch { /* the short line below */ }
+  }
+  return `https://wa.me/?text=${encodeURIComponent(orderSavedWaLine(appLang, guestUrl))}`;
+}
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 /** Scroll whatever is in front: the Command Center's right panel when it is open, else the page. down/up ≈ 80% of
  *  the visible height; top/bottom jump to the ends. */
@@ -885,9 +896,7 @@ export const App: React.FC = () => {
         // the address a phone can open, asked now (npm run share may have started since): share tunnel, else Wi-Fi IP
         const baseUrl = (await fetch('/api/config').then((r) => r.json()).then((c) => c?.link_base as string | undefined).catch(() => undefined)) || publicBaseUrl || window.location.origin;
         const guestUrl = `${baseUrl}/c/${data.executed_proposal.token}`;
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(
-          `Namaste, aapka order confirm ho gaya hai. Vivaran: ${guestUrl}`
-        )}`;
+        const waUrl = await cardWaLink(data.executed_proposal.token, guestUrl, languageRef.current);
         setLastCreatedSendLink({ link: guestUrl, waLink: waUrl }); setQrBig(false);
         try { navigator.clipboard?.writeText(guestUrl); } catch { }
       }
@@ -1184,7 +1193,7 @@ export const App: React.FC = () => {
           case 'qr_show': {
             // QR: show the scan-to-confirm code of the latest customer link (read-only; the link already exists)
             if (data.link) {
-              setLastCreatedSendLink({ link: data.link, waLink: `https://wa.me/?text=${encodeURIComponent(`Namaste, aapka order record ho gaya hai: ${data.link}`)}` });
+              setLastCreatedSendLink({ link: data.link, waLink: await cardWaLink(data.token, data.link, languageRef.current) });
               setQrBig(true);
             }
             if (r.spoken_reply) await ackThen(r.spoken_reply);
@@ -2590,9 +2599,7 @@ export const App: React.FC = () => {
         // the address a phone can open, asked now (npm run share may have started since): share tunnel, else Wi-Fi IP
         const baseUrl = (await fetch('/api/config').then((r) => r.json()).then((c) => c?.link_base as string | undefined).catch(() => undefined)) || publicBaseUrl || window.location.origin;
         const guestUrl = `${baseUrl}/c/${data.result.token}`;
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(
-          `Namaste, aapka order record ho gaya hai: ${guestUrl}`
-        )}`;
+        const waUrl = await cardWaLink(data.result.token, guestUrl, languageRef.current);
         setLastCreatedSendLink({ link: guestUrl, waLink: waUrl }); setQrBig(false);
         try {
           if (navigator.clipboard?.writeText) {

@@ -18,3 +18,16 @@ describe('customer link card (owner side)', () => {
     expect(linkBaseNote('http://localhost:4000/c/x', 'en')).toMatch(/npm run share/);
   });
 });
+
+import { orderSavedWaLine } from './linkCard.js';
+describe('WhatsApp line after an order is saved', () => {
+  it('uses the given language; English is plain English; Hindi is Devanagari; no Roman Hindi', () => {
+    const en = orderSavedWaLine('en-IN', 'https://x/c/1');
+    expect(en).toMatch(/^Namaste, your order is recorded/);
+    expect(en).not.toMatch(/aapka|samaan|ho gaya/i);
+    expect(orderSavedWaLine('hi', 'L')).toMatch(/[ऀ-ॿ]/);
+    expect(orderSavedWaLine('kn', 'L')).toMatch(/[ಀ-೿]/);
+    expect(orderSavedWaLine('ta', 'L')).toMatch(/[஀-௿]/);
+    expect(orderSavedWaLine('xx', 'L')).toMatch(/^Namaste, your order/);
+  });
+});

@@ -33,6 +33,12 @@ const check = (n: string, ok: boolean, d = '') => { console.log(`  ${ok ? '✓' 
       check('the link is one a phone can open (not localhost unless nothing else)', kind !== 'local' || /npm run share/.test(card), `${kind} ${link}`);
       if (kind === 'lan') check('Wi-Fi link: "same Wi-Fi or hotspot" note', /Wi-Fi/.test(card));
       if (kind !== 'local') check('a QR is drawn for the same link', (await page.locator('[data-testid="qr-code"]').count()) > 0);
+      // the WhatsApp message on the card: the customer's language (else the app language), amounts by code, no Roman Hindi
+      const href = await page.locator('[data-voice="pl-whatsapp"]').first().getAttribute('href').catch(() => '');
+      const msg = decodeURIComponent(String(href || '').replace(/^.*?text=/, ''));
+      const roman = /\b(aapka|samaan|ho gaya|kripya|vivaran|dekhiye)\b/i.test(msg);
+      if (lang === 'en-IN') check('WhatsApp message in plain English with the amount and the link', /your order/i.test(msg) && /₹\s?2,?000/.test(msg) && msg.includes(link) && !roman && !/[\u0900-\u097F]/.test(msg), msg.slice(0, 140));
+      else check('WhatsApp message for a Hindi customer in Devanagari, no Roman Hindi', /[\u0900-\u097F]/.test(msg) && !roman && msg.includes(link), msg.slice(0, 140));
     }
     await ctx.close();
   }

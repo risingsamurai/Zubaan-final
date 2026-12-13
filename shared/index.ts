@@ -82,6 +82,6 @@ export * from './smartCut.js';
 export * from './designLock.js';
 export * from './pictureBill.js';
 export * from './access.js';
-export { linkCardText, linkBaseKind, linkBaseNote, type LinkCardKey, type LinkBaseKind } from './linkCard.js';
+export { linkCardText, linkBaseKind, linkBaseNote, orderSavedWaLine, type LinkCardKey, type LinkBaseKind } from './linkCard.js';
 export { isGoHome } from './goHome.js';
 export { parseScrollWords, type ScrollDir } from './scrollWords.js';

@@ -42,3 +42,16 @@ export function linkBaseNote(link: string | null | undefined, uiLang: string | n
   const k = linkBaseKind(link);
   return linkCardText(k === 'lan' ? 'lanNote' : k === 'local' ? 'localNote' : 'shareNote', uiLang);
 }
+
+/** The short WhatsApp line for a saved order when the full code-made message cannot be fetched: the customer's language
+ *  (else the app language). en, hi (Devanagari), kn, ta; anything else falls back to English. */
+const ORDER_SAVED_WA: Record<string, (link: string) => string> = {
+  en: (l) => `Namaste, your order is recorded. Please check it and reply here: ${l}`,
+  hi: (l) => `नमस्ते, आपका ऑर्डर दर्ज हो गया है। कृपया देखकर यहाँ जवाब दें: ${l}`,
+  kn: (l) => `ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಆರ್ಡರ್ ದಾಖಲಾಗಿದೆ. ದಯವಿಟ್ಟು ನೋಡಿ ಇಲ್ಲಿ ಉತ್ತರಿಸಿ: ${l}`,
+  ta: (l) => `வணக்கம், உங்கள் ஆர்டர் பதிவு செய்யப்பட்டது. தயவுசெய்து பார்த்து இங்கே பதில் அளியுங்கள்: ${l}`,
+};
+export function orderSavedWaLine(lang: string | null | undefined, link: string): string {
+  const k = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
+  return (ORDER_SAVED_WA[k] || ORDER_SAVED_WA.en)(link);
+}

@@ -1296,6 +1296,15 @@ apiRouter.get('/whatsapp/:id', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json(d);
 });
+// GET /api/whatsapp/by-token/:token — the same code-made message for the order behind a customer link (the card after an
+// order is saved): the customer's saved language, else the app language; amounts by code
+apiRouter.get('/whatsapp/by-token/:token', (req, res) => {
+  const row = db.prepare("SELECT scope_id FROM guest_tokens WHERE token = ? AND scope_type = 'commitment'").get(String(req.params.token)) as { scope_id: number } | undefined;
+  const d = row ? prepareWhatsApp(Number(req.query.owner_id || 1), row.scope_id) : null;
+  if (!d) return res.status(404).json({ code: 'ORDER_NOT_FOUND', message: 'That order was not found.', next_step: 'Open the order from the Promise Ledger and try again.' });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(d);
+});
 
 // GET /api/chain — ChainMind + FutureSight by code: open parts with the orders that need them, the orders that may be
 // late (likely date, reason, suggested action) and late parts no order is linked to
