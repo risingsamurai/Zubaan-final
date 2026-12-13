@@ -187,6 +187,7 @@ export const App: React.FC = () => {
   // ZUBAAN_VOICE_MODE from the server (GET /api/config); the browser cannot change it.
   const [voiceMode, setVoiceMode] = useState<'gemini_only' | 'hybrid' | null>(null);
   const geminiOnlyRef = useRef(false);
+  const ownerFinalAtRef = useRef(0); // when the owner's last turn ended (Live), for the latency panel; -1: this turn already counted
   // The voice pill never covers a control: every page keeps --pill-space free at the bottom, measured from the real dock
   // (pill + caption + its gap to the edge + a margin), so Haan / Nahi and any last row stay clickable above it.
   const pillDockObs = useRef<ResizeObserver | null>(null);
@@ -371,8 +372,13 @@ export const App: React.FC = () => {
     isHolding: () => Boolean(pendingProposalRefEarly.current),
     // Panch and the counter interpreter hear both sides: Gemini's own replies and tools pause until they close (their lines are still spoken)
     isPaused: () => panchController.active() || interpreterController.active(),
-    onToolCall: (call, heard) => runCommandToolRef.current(call, heard),
-    onOwnerLine: (text, final) => { if (final) liveHeardRef.current = text; transcriptLine('owner', text, final, detectLineLang(text, cmdLangsRef.current.input)); emitCommandEvent({ type: 'owner-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.input) }); },
+    onToolCall: async (call, heard) => {
+      const r = await runCommandToolRef.current(call, heard);
+      // latency panel: one "action" sample per owner turn, from the end of the owner's words to the first tool done
+      if (r?.ok && ownerFinalAtRef.current > 0 && Date.now() - ownerFinalAtRef.current < 30000) { voiceBus.emit('voice.action_done', { intent: `live.${call.name}`, latencyMs: Date.now() - ownerFinalAtRef.current }); ownerFinalAtRef.current = -1; /* this turn is counted */ }
+      return r;
+    },
+    onOwnerLine: (text, final) => { if (!final && ownerFinalAtRef.current === -1) ownerFinalAtRef.current = 0; /* a new turn */ if (final) { liveHeardRef.current = text; if (ownerFinalAtRef.current !== -1 && (!ownerFinalAtRef.current || Date.now() - ownerFinalAtRef.current > 30000)) ownerFinalAtRef.current = Date.now(); } transcriptLine('owner', text, final, detectLineLang(text, cmdLangsRef.current.input)); emitCommandEvent({ type: 'owner-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.input) }); },
     onModelLine: (text, final) => { transcriptLine('zubaan', text, final, detectLineLang(text, cmdLangsRef.current.reply)); emitCommandEvent({ type: 'model-line', text, final, lang: detectLineLang(text, cmdLangsRef.current.reply) }); },
     onNumberMismatch: (lines, _spoken, extra) => {
       // Logged without audio or text: only which numbers were added. The code-made lines are said again.
@@ -1728,6 +1734,7 @@ export const App: React.FC = () => {
       liveHeardRef.current = '';
       const ear = recognizerRef.current;
       if (!said) return;
+      if (!fromLive) ownerFinalAtRef.current = Date.now(); // a typed line ends now (latency panel)
       if (fromLive && /^(bas[,\s]*)?(band karo|session band karo|stop listening|mic band karo|बंद करो|बस बंद करो)[.!।\s]*$/i.test(said)) {
         if (sessionActiveRef.current) void toggleSessionRef.current();
         return;
