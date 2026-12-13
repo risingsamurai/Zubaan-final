@@ -620,3 +620,13 @@ Backup before migration 017: /home/user/zubaan-backups/pre-features8-* (containe
 - User Mode (Zubaan Promise, Bazaar, Saathi Mode): NOT started (arrived after the 12:45 time box could fit it).
 - Suites after item 10: shared 1364, server 388 (+3 skipped), voice coverage 100%, test-design all passed, test-pill-overlap all passed, npm run build OK.
 - **Next step**: restart your 4000 server (build done). Then User Mode Phase 1 from the brief (back up the DBs to D:\zubaan-backups\pre-usermode-<datetime> first).
+
+## 13 Dec 12:35: stopped at the context limit (before the 4-item brief)
+- Done now: leftover test servers on 4478/4523 stopped; npm run build run after the last code commit (54687ca is in the build).
+- Language purity (en + hi): NO valid result. The 12:26 run was cut short when its server on 4478 was stopped. Run it again in the next session.
+- **Exact next step (new session)**, in this order, each committed separately:
+  1. WhatsApp text on the card after an order is saved (client/src/App.tsx: the two `Namaste, aapka order record ho gaya hai` wa.me lines). Use the customer's saved language, else the app language, via a shared i18n line (en, hi Devanagari, kn, ta); amounts formatted by code. Test: en → English, Hindi customer → Devanagari, no Roman Hindi.
+  2. One shared camera component + a Live vision stream (~1 frame/s, low res; check the Live API docs for realtimeInput video). Blindfold on → camera + frames, questions answered aloud by Gemini (louder playback is already in liveVoice outGain). Blindfold off → camera and frames stop.
+  3. Picture Bill opens the camera → existing Bill Check extraction → fields with "check this" marks → spoken read-back → saved only after haan; "bill as pictures" kept as a tab.
+  4. Sign mode inside Deaf Mode (reuse Sign Speak's hand code; don't change Sign Speak).
+  - Then: shared, server, voice coverage, language purity, test-design, test-pill-overlap; npm run build; check authorship; `git push final main`; update FEATURES_CHECK.md, DEMO_SCRIPT.md, HANDOFF.md.
