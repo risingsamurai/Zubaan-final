@@ -172,6 +172,10 @@ select.sc-input { padding-right: 6px; }
 .dm-caption { color: #fff; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; word-break: break-word; }
 .dm-xl .dm-caption { font-size: clamp(32px, 4.6vw, 64px); }
 .dm-l .dm-caption { font-size: clamp(24px, 3vw, 40px); }
+/* inside the Command Center's right panel (about 45% of the width) the big captions fit the panel, words never overflow */
+.zc-panel .dm-xl .dm-caption { font-size: clamp(22px, 2.6vw, 40px); }
+.zc-panel .dm-l .dm-caption { font-size: clamp(18px, 2vw, 30px); }
+.dm-caption { overflow-wrap: anywhere; max-width: 100%; }
 .dm-reply { display: flex; gap: 6px; }
 .dm-input { flex: 1; height: 48px; font-size: 18px; }
 .dm-reply .zb-btn { height: 48px; font-size: 15px; padding: 0 18px; }
@@ -213,7 +217,7 @@ select.sc-input { padding-right: 6px; }
 .ax-say ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #d1d5db; }
 
 /* ── global access layers ── */
-.cap-layer { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 70; width: min(92vw, 1100px); display: flex; flex-direction: column; gap: 6px; padding: 14px 52px 14px 18px; border-radius: 16px; background: rgba(0,0,0,.88); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 50px rgba(0,0,0,.6); pointer-events: auto; }
+.cap-layer { position: fixed; left: 50%; bottom: var(--pill-space, 96px); transform: translateX(-50%); z-index: 70; width: min(92vw, 1100px); display: flex; flex-direction: column; gap: 6px; padding: 14px 52px 14px 18px; border-radius: 16px; background: rgba(0,0,0,.88); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 50px rgba(0,0,0,.6); pointer-events: auto; }
 .cap-line { color: #fff; font-size: clamp(22px, 2.6vw, 34px); font-weight: 700; line-height: 1.2; word-break: break-word; }
 .cap-line + .cap-line { margin-top: 2px; }
 .cap-owner { color: #bfdbfe; font-size: clamp(18px, 2vw, 26px); font-weight: 600; }

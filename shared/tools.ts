@@ -778,13 +778,13 @@ export const CORE_TOOLS: ToolDefinition[] = [
   // ─── UI CONTROLS ───
   {
     name: 'ui_scroll',
-    description: 'Scroll the active view up, down, or to the top.',
+    description: 'Scroll the panel or page in front: down or up (about 80% of the visible height), or jump to the top or the bottom.',
     kind: 'ui',
     consequential: false,
     parameters: {
       type: 'object',
       properties: {
-        direction: { type: 'string', description: 'Scroll direction', enum: ['up', 'down', 'top'] },
+        direction: { type: 'string', description: 'Scroll direction', enum: ['up', 'down', 'top', 'bottom'] },
       },
       required: ['direction'],
     },

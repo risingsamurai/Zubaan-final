@@ -2,7 +2,19 @@ import { Icon } from '../ui/Icon';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { transcriptLine, lastOwnerLine } from '../voice/transcript';
 import { setGeminiVoice } from '../voice/accessState';
-import { linkCardText, linkBaseKind, linkBaseNote, isGoHome } from '@zubaan/shared';
+import { linkCardText, linkBaseKind, linkBaseNote, isGoHome, parseScrollWords, type ScrollDir } from '@zubaan/shared';
+const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+/** Scroll whatever is in front: the Command Center's right panel when it is open, else the page. down/up ≈ 80% of
+ *  the visible height; top/bottom jump to the ends. */
+function scrollFront(dir: ScrollDir) {
+  const panel = document.querySelector('[data-testid="command-panel"]') as HTMLElement | null;
+  const el: HTMLElement = panel && panel.getClientRects().length > 0 && panel.scrollHeight > panel.clientHeight ? panel : (document.scrollingElement as HTMLElement) || document.documentElement;
+  const behavior: ScrollBehavior = reducedMotion() ? 'auto' : 'smooth';
+  const h = el === panel ? el.clientHeight : window.innerHeight;
+  if (dir === 'top') el.scrollTo({ top: 0, behavior });
+  else if (dir === 'bottom') el.scrollTo({ top: el.scrollHeight, behavior });
+  else el.scrollBy({ top: (dir === 'up' ? -1 : 1) * Math.round(h * 0.8), behavior });
+}
 import { TranscriptStrip } from '../ui/TranscriptStrip';
 import type { SessionState, Language, RouterResult, PartialDraftResult } from '@zubaan/shared';
 import {
@@ -118,7 +130,7 @@ function flashVoiceControl(dataVoiceId?: string) {
   const el = document.querySelector(`[data-voice="${dataVoiceId}"]`) as HTMLElement | null;
   if (!el) return;
   try {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
   } catch { }
   const prevFilter = el.style.filter;
   el.style.filter = 'invert(1)';
@@ -1100,7 +1112,7 @@ export const App: React.FC = () => {
               let el: Element | null = null;
               for (let i = 0; i < 25 && !el; i++) { el = document.querySelector(`[data-voice="${String(data.then_point)}"]`); if (!el) await new Promise((r) => setTimeout(r, 100)); }
               if (el) {
-                (el as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' });
+                (el as HTMLElement).scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
                 el.setAttribute('data-tap-here', '1');
                 window.setTimeout(() => el?.removeAttribute('data-tap-here'), 12000);
                 await ghost(el, voiceAck(language, 'waTapOnce'));
@@ -1328,8 +1340,7 @@ export const App: React.FC = () => {
             await ghost(document.querySelector('[data-testid="command-panel"] > *') || document.querySelector('[data-voice$="-screen"]'), 'scroll');
             ghostRelease(900);
             await ackThen(voiceAck(language, key), () => {
-              if (dir === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
-              else window.scrollBy({ top: dir === 'up' ? -400 : 400, behavior: 'smooth' });
+              scrollFront(dir === 'top' || dir === 'bottom' || dir === 'up' ? dir : 'down'); // the panel or page in front
             });
             break;
           }
@@ -1746,6 +1757,8 @@ export const App: React.FC = () => {
       if (!fromLive) ownerFinalAtRef.current = Date.now(); // a typed line ends now (latency panel)
       // "go home" (fast path, by code): the home page from any screen; the unsaved-order question's answer
       if (leaveAskAtRef.current && isExactConfirmPhrase(said)) { const r = await leaveReplyRef.current(said); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
+      // scroll by voice (fast path): the panel or page in front, at once, even while she speaks
+      { const sd = parseScrollWords(said); if (sd) { scrollFront(sd); voiceBus.emit('voice.action_done', { intent: `scroll:${sd}`, latencyMs: Date.now() - ts }); resumeListening(); return; } }
       if (isGoHome(said)) { speakerRef.current?.stop?.(); const r = await goHomeRef.current(); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
       if (fromLive && /^(bas[,\s]*)?(band karo|session band karo|stop listening|mic band karo|बंद करो|बस बंद करो)[.!।\s]*$/i.test(said)) {
         if (sessionActiveRef.current) void toggleSessionRef.current();
@@ -1820,6 +1833,7 @@ export const App: React.FC = () => {
     }
     // "go home" in the other voice modes too (the same code path)
     if (leaveAskAtRef.current && isExactConfirmPhrase(text)) { const r = await leaveReplyRef.current(text); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
+    { const sd = parseScrollWords(text); if (sd) { scrollFront(sd); resumeListening(); return; } }
     if (isGoHome(text)) { const r = await goHomeRef.current(); if (r.say) await speakAndResume(r.say); else resumeListening(); return; }
     // ── Zubaan Command: "command kholo" from anywhere; inside it, natural replies to a pending write are labelled by
     //    the restricted classifier and then the plain "haan"/"nahi"/correction continues down the EXISTING flow. ──
