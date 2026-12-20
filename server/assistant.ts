@@ -234,6 +234,12 @@ export function routeMessage(
 }
 
 export function createProposal(ownerId: number, kind: string, payload: ProposalPayload, lang?: string | null) {
+  // An order said with only a total ("Sunita, 1200 rupees") had no balance, so the card and the read-back showed ₹0.
+  // Fill it with the same sum the save uses (total − advance); nothing else changes.
+  const p = payload as any;
+  if (kind === 'order.new' && p && p.balance === undefined && p.total_amount !== undefined && p.total_amount !== null) {
+    payload = { ...p, balance: Number(p.total_amount || 0) - Number(p.advance_paid || 0) } as ProposalPayload;
+  }
   const readbackText = generateReadbackText(kind, payload, lang);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 60 * 1000).toISOString();
