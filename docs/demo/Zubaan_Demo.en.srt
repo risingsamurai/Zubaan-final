@@ -1,0 +1,184 @@
+1
+00:00:00,900 --> 00:00:06,196
+Across India, millions of small businesses run on memory, a paper notebook and WhatsApp.
+
+2
+00:00:07,096 --> 00:00:14,360
+Tailors, kirana stores and repair counters lose money every month to forgotten promises, unpaid balances and late deliveries.
+
+3
+00:00:15,260 --> 00:00:19,148
+Zubaan is a shop assistant they simply talk to, in their own language.
+
+4
+00:00:21,348 --> 00:00:22,468
+This is Zubaan.
+
+5
+00:00:23,368 --> 00:00:31,266
+Every feature on this screen works by voice. The owner speaks, Zubaan listens, and plain code does all of the money and date maths.
+
+6
+00:00:32,166 --> 00:00:36,886
+It works in Hindi and English, and the whole screen switches language with one command.
+
+7
+00:00:37,786 --> 00:00:41,764
+Gemini understands the words. It never decides the numbers.
+
+8
+00:00:43,964 --> 00:00:48,636
+Here the owner says: Sunita's blouse, twelve hundred rupees, by Friday.
+
+9
+00:00:49,536 --> 00:00:58,538
+Zubaan does not save anything by itself. It shows a proposed action, with the total, the advance and the balance, and waits for a clear yes from the owner.
+
+10
+00:00:59,438 --> 00:01:07,032
+Gemini turns the speech into a draft, and code checks every rupee. The total, minus the advance, has to equal the balance.
+
+11
+00:01:09,232 --> 00:01:11,056
+Smart Cut is built for tailors.
+
+12
+00:01:11,956 --> 00:01:18,516
+Say the measurements, bust thirty six, waist thirty, length fifteen, and Zubaan works out how much cloth to buy.
+
+13
+00:01:19,416 --> 00:01:24,472
+On wider, fifty eight inch cloth it needs less, and Zubaan shows that side by side.
+
+14
+00:01:25,372 --> 00:01:32,012
+Then it draws the front, back and sleeve pieces as a full size paper pattern, ready to print on A4 sheets.
+
+15
+00:01:34,212 --> 00:01:40,526
+Design Lock captures exactly what the customer asked for. Boat neck, puff sleeves, hooks in front.
+
+16
+00:01:41,426 --> 00:01:46,226
+Zubaan draws the front and back sketch, and the customer approves it on their own phone.
+
+17
+00:01:47,126 --> 00:01:51,814
+That approval is sealed with a fingerprint, so there is no argument on delivery day.
+
+18
+00:01:54,014 --> 00:01:59,310
+The Promise Ledger is the record of every order: the total, the advance, the balance and the due date.
+
+19
+00:02:00,210 --> 00:02:05,090
+Each entry is chained to the one before it, so an old record cannot be quietly changed.
+
+20
+00:02:05,990 --> 00:02:11,430
+If a customer disputes the price later, the owner can show the exact version they both agreed to.
+
+21
+00:02:13,630 --> 00:02:17,118
+ChainMind tracks the parts and materials each order depends on.
+
+22
+00:02:18,018 --> 00:02:24,658
+Zari fabric from Surat Textiles is running late, and the diagram shows exactly which customer orders it is holding up.
+
+23
+00:02:25,558 --> 00:02:30,086
+Late parts are marked in red, and every order waiting on them is flagged as at risk.
+
+24
+00:02:32,297 --> 00:02:34,681
+FutureSight turns that into a forecast.
+
+25
+00:02:35,581 --> 00:02:39,501
+Ravi's kurta may be ready on the twenty first, instead of the fifteenth.
+
+26
+00:02:40,401 --> 00:02:46,907
+Zubaan suggests telling him the new date and prepares the WhatsApp message. The owner decides whether to send it.
+
+27
+00:02:49,107 --> 00:02:51,651
+Bill Check reads a supplier bill through the camera.
+
+28
+00:02:52,551 --> 00:02:58,183
+Code checks the totals, the quantities and past rates, so an overcharge is caught before it is paid.
+
+29
+00:03:00,383 --> 00:03:08,393
+Records brings everything together. Earnings, spending, overdue payments and a full activity log, with export to CSV and Word.
+
+30
+00:03:09,293 --> 00:03:13,645
+Every number on this page is counted by code, straight from the saved records.
+
+31
+00:03:15,849 --> 00:03:17,865
+Now, the part we care about most.
+
+32
+00:03:18,765 --> 00:03:26,349
+Zubaan has five access modes, for owners and customers who cannot see, hear, speak, use their hands, or read.
+
+33
+00:03:27,249 --> 00:03:32,417
+Each mode works on its own or together, and every button in the app can also be reached by voice.
+
+34
+00:03:34,617 --> 00:03:38,473
+Deaf Mode shows whatever the customer says as very large captions.
+
+35
+00:03:39,373 --> 00:03:45,383
+The owner types a reply, and the phone speaks it aloud. Important moments flash the screen and vibrate.
+
+36
+00:03:47,584 --> 00:03:52,352
+Sign Speak lets a person who cannot speak use simple hand signs in front of the camera.
+
+37
+00:03:53,252 --> 00:03:56,724
+Numbers, yes and no are spoken aloud for the customer.
+
+38
+00:03:57,624 --> 00:04:01,272
+Hand tracking runs on the device, and no video ever leaves it.
+
+39
+00:04:03,484 --> 00:04:06,540
+Head Control is for people who cannot use their hands.
+
+40
+00:04:07,440 --> 00:04:13,232
+Turn your head to move the pointer, close your eyes for a moment to tap, and smile to say yes.
+
+41
+00:04:15,432 --> 00:04:21,522
+No-Text Mode turns the whole shop into large picture tiles that say their names aloud. No reading needed.
+
+42
+00:04:23,732 --> 00:04:26,500
+And Blindfold Mode reads every screen aloud.
+
+43
+00:04:27,400 --> 00:04:33,288
+Hold a currency note up to the camera, and Zubaan says which note it is, then works out the change to give back.
+
+44
+00:04:35,499 --> 00:04:38,309
+Zubaan. Your shop, in your voice.
+
+45
+00:04:39,209 --> 00:04:43,987
+Gemini for understanding. Plain, checked code for every rupee and every date.
+
+46
+00:04:44,887 --> 00:04:47,495
+Built for the shopkeepers who keep India running.
+
