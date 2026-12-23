@@ -2,6 +2,10 @@
 
 Voice-first business assistant for shop and workshop owners in India.
 
+**Live app:** https://zubaan-1csb.onrender.com (free hosting: the first visit after it has been idle takes about 50 seconds to wake up)
+
+**Demo video:** https://youtu.be/Wnkfyfpr9a0
+
 ## Quick Start
 
 ```bash
